@@ -1,0 +1,1859 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>תיגבור פייתון · מגשימים AI</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Frank+Ruhl+Libre:wght@500;700&family=Heebo:wght@400;500;700&display=swap">
+<style>
+:root{
+  --bg:#F3F6F7; --surface:#FFFFFF; --surface2:#E9EEF0; --ink:#15222A; --ink2:#4B5C66; --line:#D3DDE2;
+  --accent:#27499C; --accent-ink:#FFFFFF; --accent-soft:#E2E9F8;
+  --ok:#17784A; --ok-soft:#DFF2E7; --bad:#B3261E; --bad-soft:#FBE6E3; --warn:#85560A; --warn-soft:#FBF0D9;
+  --code-bg:#F6F8FA; --t-c:#6A7B86; --t-s:#A4540C; --t-k:#7B2FB0; --t-f:#0C7A75; --t-n:#1D55C4;
+  --f-body:'Heebo',system-ui,-apple-system,'Segoe UI',Arial,sans-serif;
+  --f-disp:'Frank Ruhl Libre','David Libre',Georgia,serif;
+  --f-mono:'Consolas','SF Mono','Menlo','Courier New',monospace;
+  --r:12px; color-scheme:light;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E161B; --surface:#16222A; --surface2:#1D2D37; --ink:#E7EEF1; --ink2:#9DB0BB; --line:#2A3B45;
+  --accent:#8FAAF2; --accent-ink:#0E161B; --accent-soft:#1B2A4A;
+  --ok:#5CCB92; --ok-soft:#133020; --bad:#F28B82; --bad-soft:#3A1B19; --warn:#E8B764; --warn-soft:#352A12;
+  --code-bg:#0F1A21; --t-c:#7F929D; --t-s:#F0A868; --t-k:#C79BF2; --t-f:#5FD0CA; --t-n:#8FB4FF; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E161B; --surface:#16222A; --surface2:#1D2D37; --ink:#E7EEF1; --ink2:#9DB0BB; --line:#2A3B45;
+  --accent:#8FAAF2; --accent-ink:#0E161B; --accent-soft:#1B2A4A;
+  --ok:#5CCB92; --ok-soft:#133020; --bad:#F28B82; --bad-soft:#3A1B19; --warn:#E8B764; --warn-soft:#352A12;
+  --code-bg:#0F1A21; --t-c:#7F929D; --t-s:#F0A868; --t-k:#C79BF2; --t-f:#5FD0CA; --t-n:#8FB4FF; color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:110px}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--f-body);line-height:1.65;font-size:16px}
+.gut{padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.inner{max-width:980px;margin:0 auto}
+header.top{position:sticky;top:0;z-index:20;background:var(--surface);border-bottom:1px solid var(--line)}
+header.top .inner{padding-block:10px;display:flex;flex-direction:column;gap:8px}
+.brandrow{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.brand{font-family:var(--f-disp);font-weight:700;font-size:21px}
+.brand small{font-family:var(--f-body);font-weight:400;font-size:13px;color:var(--ink2);margin-inline-start:8px}
+.hright{display:flex;align-items:center;gap:10px;flex:1;justify-content:flex-end;min-width:0}
+.pbar{flex:1;max-width:220px;height:6px;border-radius:99px;background:var(--surface2);overflow:hidden}
+.pbar>i{display:block;height:100%;background:var(--accent);transition:width .3s}
+.pcount{font-size:13px;color:var(--ink2);font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;color:var(--ink2);border:1px solid var(--line);border-radius:99px;padding:2px 10px;white-space:nowrap}
+.pill i{width:9px;height:9px;border-radius:50%;background:var(--ink2)}
+.pill[data-s="ok"] i{background:var(--ok)}
+.pill[data-s="load"] i{background:#E0A100;animation:pulse 1s infinite}
+.pill[data-s="err"] i{background:var(--bad)}
+@keyframes pulse{50%{opacity:.35}}
+.iconbtn{font:inherit;background:transparent;border:1px solid var(--line);color:var(--ink2);border-radius:99px;padding:2px 10px;cursor:pointer;font-size:13px}
+.rail{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;scrollbar-width:thin}
+.chip{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:1px solid var(--line);background:transparent;color:var(--ink2);font:500 13px var(--f-body);padding:5px 11px;border-radius:99px;cursor:pointer}
+.chip b{display:inline-grid;place-items:center;min-width:20px;height:20px;border-radius:50%;background:var(--surface2);font-size:11px;color:var(--ink)}
+.chip.on{background:var(--accent);border-color:var(--accent);color:var(--accent-ink)}
+.chip.on b{background:rgba(255,255,255,.22);color:var(--accent-ink)}
+.chip.done b{background:var(--ok);color:#fff}
+.chip.star{border-style:dashed}
+:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+main{padding-block:22px 70px}
+.shead{display:flex;flex-direction:column;gap:2px;margin-bottom:14px}
+.tag{font-size:13px;font-weight:700;color:var(--accent);letter-spacing:.3px}
+h1{font-family:var(--f-disp);font-size:clamp(25px,4.2vw,34px);line-height:1.25;margin:0;font-weight:700;text-wrap:balance}
+h3{font-size:16px;margin:18px 0 6px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(16px,3vw,28px)}
+.prose{max-width:74ch}
+.prose p{margin:0 0 12px}
+.prose ul,.prose ol{margin:0 0 12px;padding-inline-start:22px}
+.prose li{margin-bottom:5px}
+code{direction:ltr;unicode-bidi:isolate;font-family:var(--f-mono);font-size:.92em;background:var(--surface2);padding:1px 6px;border-radius:5px}
+pre.code{direction:ltr;text-align:left;font-family:var(--f-mono);font-size:15px;line-height:1.6;background:var(--code-bg);border:1px solid var(--line);border-radius:10px;padding:12px 14px;margin:10px 0 14px;overflow-x:auto;white-space:pre;tab-size:4}
+pre.out{direction:ltr;text-align:left;font-family:var(--f-mono);font-size:14.5px;background:var(--surface2);border-radius:8px;padding:10px 12px;margin:6px 0;white-space:pre-wrap;overflow-x:auto;max-height:280px;overflow-y:auto}
+.t-c{color:var(--t-c);font-style:italic}.t-s{color:var(--t-s)}.t-k{color:var(--t-k);font-weight:600}.t-f{color:var(--t-f)}.t-n{color:var(--t-n)}
+.callout{border-radius:10px;padding:12px 14px;margin:14px 0;border:1px solid var(--line);background:var(--surface2)}
+.callout.def{background:var(--accent-soft);border-color:transparent}
+.callout.warn{background:var(--warn-soft);border-color:transparent}
+.callout .ct{font-weight:700;font-size:13px;margin-bottom:4px;display:block}
+.callout.def .ct{color:var(--accent)}.callout.warn .ct{color:var(--warn)}
+.callout p:last-child,.callout ul:last-child{margin-bottom:0}
+table.t{border-collapse:collapse;width:100%;font-size:14.5px;margin:10px 0}
+table.t th,table.t td{border-bottom:1px solid var(--line);padding:7px 9px;text-align:start}
+table.t th{font-weight:700;color:var(--ink2);font-size:13px}
+.tw{overflow-x:auto}
+.ixrow{display:flex;gap:4px;margin:10px 0 14px;direction:ltr;flex-wrap:wrap}
+.ixc{display:flex;flex-direction:column;align-items:center;min-width:46px}
+.ixt{font-size:12px;color:var(--accent);font-weight:700;font-family:var(--f-mono)}
+.ixb{font-size:12px;color:var(--ink2);font-family:var(--f-mono)}
+.ixv{border:1.5px solid var(--line);background:var(--surface2);border-radius:7px;padding:3px 9px;font-family:var(--f-mono);min-width:46px;text-align:center}
+.twocol{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+/* שאלות */
+.q{border:1px solid var(--line);border-radius:var(--r);padding:clamp(14px,3vw,22px);background:var(--surface)}
+.q .qt{font-weight:500;font-size:17px;margin-bottom:8px}
+.opts{display:grid;gap:8px;margin-top:6px}
+button.opt{display:flex;gap:10px;align-items:flex-start;text-align:start;font:inherit;color:var(--ink);background:var(--surface);border:1.5px solid var(--line);border-radius:10px;padding:10px 13px;cursor:pointer;line-height:1.5}
+button.opt .lt{font-weight:700;color:var(--accent);flex:0 0 auto}
+button.opt .ot{flex:1;min-width:0}
+button.opt.mono .ot{direction:ltr;text-align:left;font-family:var(--f-mono);white-space:pre-wrap;font-size:14.5px}
+button.opt:hover:not(:disabled){border-color:var(--accent)}
+button.opt.right{background:var(--ok-soft);border-color:var(--ok)}
+button.opt.wrong{background:var(--bad-soft);border-color:var(--bad);opacity:.8}
+button.opt:disabled{cursor:default}
+.fb{margin-top:12px;font-size:15px;border-radius:10px;padding:10px 12px}
+.fb.ok{background:var(--ok-soft)}.fb.no{background:var(--bad-soft)}
+.fb b.k{display:block;margin-bottom:2px}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:12px;align-items:center}
+.btn{font:700 15px var(--f-body);border-radius:10px;padding:9px 16px;border:1.5px solid var(--accent);background:var(--accent);color:var(--accent-ink);cursor:pointer}
+.btn.ghost{background:transparent;color:var(--accent)}
+.btn.sm{font-size:13.5px;padding:6px 12px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.stepnav{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:18px;flex-wrap:wrap}
+.dots{display:flex;gap:5px;flex-wrap:wrap;justify-content:center;flex:1}
+.dots button{width:11px;height:11px;border-radius:50%;background:var(--line);border:0;padding:0;cursor:pointer}
+.dots button.act{border-radius:3px}
+.dots button.done{background:var(--ok)}
+.dots button.on{background:var(--accent);transform:scale(1.35)}
+/* קוד */
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:1px 10px;background:var(--accent-soft);color:var(--accent);margin-inline-end:6px}
+.badge.ch{background:var(--warn-soft);color:var(--warn)}
+.codecard{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:clamp(14px,3vw,24px)}
+.tasks{margin:10px 0;padding:10px 14px;border-radius:10px;background:var(--accent-soft)}
+.tasks ol,.tasks ul{margin:0;padding-inline-start:20px}
+textarea.ed{display:block;width:100%;direction:ltr;text-align:left;font-family:var(--f-mono);font-size:15px;line-height:1.55;background:var(--code-bg);color:var(--ink);border:1.5px solid var(--line);border-radius:10px;padding:12px 14px;tab-size:4;white-space:pre;overflow:auto;resize:vertical;min-height:140px}
+textarea.ed:focus{border-color:var(--accent);outline:none}
+.res{margin-top:12px}
+.verdict{border-radius:10px;padding:9px 12px;font-weight:700;margin-bottom:6px}
+.verdict.ok{background:var(--ok-soft)}.verdict.bad{background:var(--bad-soft)}.verdict.warn{background:var(--warn-soft)}.verdict.info{background:var(--surface2)}
+.hintbox{margin-top:10px;padding:10px 12px;border-radius:10px;background:var(--warn-soft)}
+.note{font-size:13px;color:var(--ink2)}
+/* הדגמות */
+.demo{border:1px solid var(--line);border-radius:var(--r);padding:14px;background:var(--surface2);margin-top:14px}
+.demo table.g{border-collapse:separate;border-spacing:6px;direction:ltr;margin:6px 0}
+.demo table.g td button{font:inherit;font-family:var(--f-mono);font-size:14px;background:var(--surface);color:var(--ink);border:1.5px solid var(--line);border-radius:8px;padding:6px 10px;cursor:pointer}
+.demo table.g td button.hrow{border-color:var(--accent)}
+.demo table.g td button.sel{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.demo .ex{direction:ltr;text-align:left;font-family:var(--f-mono);font-size:14.5px;margin:4px 0}
+.demo select{font:inherit;padding:5px 8px;border-radius:8px;border:1px solid var(--line);background:var(--surface);color:var(--ink)}
+.grp{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:5px 0;direction:ltr}
+.grp .gl{font-family:var(--f-mono);font-size:13px;color:var(--ink2);min-width:46px}
+.pc{font-family:var(--f-mono);font-size:13px;border:1.5px dashed var(--line);border-radius:7px;padding:2px 8px;color:var(--ink2);background:var(--surface)}
+.pc.v{border-style:solid;border-color:var(--ok);color:var(--ink);background:var(--ok-soft)}
+.pc.c{border-style:solid;border-color:var(--accent);background:var(--accent);color:var(--accent-ink)}
+.stat{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:10px;margin:12px 0}
+.stat div{background:var(--surface2);border-radius:10px;padding:10px 12px}
+.stat strong{display:block;font-size:26px;font-family:var(--f-disp)}
+.stat span{font-size:13px;color:var(--ink2)}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+.card.prose{max-width:none}.card.prose>*{max-width:80ch}.card.prose>pre,.card.prose>.demo,.card.prose>table{max-width:none}
+
+</style>
+</head>
+<body>
+<nav class="gut"><a href="index.html" style="display:block;font-size:13px;text-align:start">→ לרשימת התיגבורים</a></nav><header class="top gut" id="hdr"></header>
+<main class="gut"><div class="inner" id="view"></div></main>
+<noscript><p style="padding:20px">הלומדה דורשת JavaScript.</p></noscript>
+<script>
+/* ===== עזרים ===== */
+const r = String.raw;
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function hl(code){
+  const re=/(#[^\n]*)|("(?:[^"\\\n]|\\.)*"|'(?:[^'\\\n]|\\.)*')|\b(def|if|elif|else|for|while|in|and|or|not|True|False|None|break|continue|import|from|return|pass)\b|\b(print|len|range|int|float|str|list|dict|type|input|sum|min|max|sorted|round|abs|bool)\b|\b(\d+(?:\.\d+)?)\b/g;
+  let out='',last=0,m;
+  while((m=re.exec(code))){
+    out+=esc(code.slice(last,m.index));
+    const c=m[1]?'c':m[2]?'s':m[3]?'k':m[4]?'f':'n';
+    out+='<span class="t-'+c+'">'+esc(m[0])+'</span>';
+    last=re.lastIndex;
+  }
+  return out+esc(code.slice(last));
+}
+function codeBlock(c){return '<pre class="code" dir="ltr">'+hl(String(c).replace(/^\n+|\n+$/g,''))+'</pre>';}
+const py=(s,...v)=>codeBlock(String.raw(s,...v));
+function ix(items){
+  const n=items.length;
+  return '<div class="ixrow" dir="ltr">'+items.map((x,i)=>'<div class="ixc"><span class="ixt">'+i+'</span><span class="ixv">'+esc(x)+'</span><span class="ixb">'+(i-n)+'</span></div>').join('')+'</div>';
+}
+
+/* ===== מנוע הרצה ובדיקה (פייתון) ===== */
+const PY_RUNNER = r`
+import sys, io, json, time, re
+
+_T0 = [0.0]
+_LAST = {}
+
+def _tracer(frame, event, arg):
+    if frame.f_code.co_filename != '<student>':
+        return None
+    return _local_tracer
+
+def _local_tracer(frame, event, arg):
+    if event == 'line' and time.time() - _T0[0] > 4:
+        raise TimeoutError('timeout')
+    return _local_tracer
+
+def _exec(code, inputs):
+    g = {'__name__': '__main__'}
+    q = list(inputs)
+    buf = io.StringIO()
+    _LAST['buf'] = buf
+    def fake_input(prompt=''):
+        buf.write(str(prompt))
+        if not q:
+            raise EOFError('input')
+        v = q.pop(0)
+        buf.write(str(v) + '\n')
+        return v
+    g['input'] = fake_input
+    _T0[0] = time.time()
+    old = sys.stdout
+    sys.stdout = buf
+    sys.settrace(_tracer)
+    try:
+        exec(compile(code, '<student>', 'exec'), g)
+    finally:
+        sys.settrace(None)
+        sys.stdout = old
+    return g, buf.getvalue(), q
+
+def _lines_of(out):
+    return [l.rstrip() for l in out.rstrip().split('\n')] if out.strip() else []
+
+def _show(ls):
+    if not ls:
+        return '(ריק)'
+    ls = list(ls)
+    s = '\n'.join(ls[:14])
+    if len(ls) > 14:
+        s += '\n...'
+    return s
+
+def _run(code, check, inputs_json):
+    inputs = json.loads(inputs_json)
+    res = {'status': 'ok', 'out': '', 'msg': '', 'line': None, 'etype': '', 'emsg': ''}
+    try:
+        g, out, left = _exec(code, inputs)
+    except Exception as e:
+        res['status'] = 'error'
+        buf = _LAST.get('buf')
+        res['out'] = buf.getvalue() if buf else ''
+        res['etype'] = type(e).__name__
+        res['emsg'] = str(e)
+        line = e.lineno if isinstance(e, SyntaxError) else None
+        tb = e.__traceback__
+        while tb is not None:
+            if tb.tb_frame.f_code.co_filename == '<student>':
+                line = tb.tb_lineno
+            tb = tb.tb_next
+        res['line'] = line
+        return json.dumps(res)
+    res['out'] = out
+    if not check:
+        return json.dumps(res)
+    lines = _lines_of(out)
+
+    def EL(*expected):
+        exp = [str(x) for x in expected]
+        if lines != exp:
+            raise AssertionError('הפלט שציפינו לו:\n' + _show(exp) + '\n\nהפלט שקיבלנו:\n' + _show(lines))
+
+    def E(actual, expected, what=''):
+        if actual != expected:
+            raise AssertionError((what + ': ' if what else '') + 'ציפינו ל- ' + repr(expected) + ' אבל קיבלנו ' + repr(actual))
+
+    def run_with(**kw):
+        c = code
+        desc = ', '.join(k + ' = ' + repr(v) for k, v in kw.items())
+        for k, v in kw.items():
+            pat = re.compile(r'^' + re.escape(k) + r'[ \t]*=(?!=).*$', re.M)
+            if not pat.search(c):
+                raise AssertionError('לא מצאתי בקוד שורה שמגדירה את ' + k + ' (בצורה ' + k + ' = ...). אל תמחקו אותה, והשאירו אותה בשורה אחת.')
+            c = pat.sub(lambda m: k + ' = ' + repr(v), c, count=1)
+        try:
+            g2, out2, q2 = _exec(c, inputs)
+        except Exception as e:
+            raise AssertionError('הקוד נכשל כשבדקנו אותו עם ' + desc + ' - ' + type(e).__name__ + ': ' + str(e))
+        return _lines_of(out2)
+
+    def CASE(expected, **kw):
+        got = run_with(**kw)
+        exp = [str(x) for x in expected] if isinstance(expected, (list, tuple)) else str(expected).split('\n')
+        if got != exp:
+            desc = ', '.join(k + ' = ' + repr(v) for k, v in kw.items())
+            raise AssertionError('כשבדקנו את הקוד עם ' + desc + '\nציפינו לפלט:\n' + _show(exp) + '\n\nאבל קיבלנו:\n' + _show(got))
+
+    g.update({'EL': EL, 'E': E, 'run_with': run_with, 'CASE': CASE, '_out': out, '_lines': lines, '_code': code, '_inputs_left': len(left)})
+    try:
+        exec(compile(check, '<check>', 'exec'), g)
+        res['status'] = 'pass'
+    except AssertionError as e:
+        res['status'] = 'fail'
+        res['msg'] = str(e) or 'התוצאה עדיין לא תואמת למה שהתבקש'
+    except Exception as e:
+        res['status'] = 'fail'
+        res['msg'] = 'הבדיקה לא הצליחה לרוץ על הקוד שלכם (' + type(e).__name__ + ': ' + str(e) + '). בדקו ששמות המשתנים זהים לאלה שבתרגיל.'
+    return json.dumps(res)
+`;
+
+/* ===== התוכן ===== */
+const SECTIONS = [
+
+/* ---------------- פתיחה ---------------- */
+{key:'intro', name:'פתיחה', steps:[
+{t:'slide', title:'ברוכים הבאים לתיגבור פייתון', html:`
+<p>הלומדה הזו נבנתה כדי שתוכלו לתרגל פייתון <b>תוך כדי ההסברים בזום</b>. כל חלק בנוי משקופיות קצרות, שאלות אמריקאיות ותרגילי קוד שרצים כאן, ישירות בדפדפן.</p>
+<div class="callout def"><span class="ct">איך עובדים?</span><ul>
+<li>קוראים שקופית, עונים על השאלות, ואז כותבים קוד.</li>
+<li>בתרגילי קוד: <b>▶ הרצה</b> מראה מה הקוד מדפיס, ו-<b>✓ בדיקה</b> בודקת אותו על כמה מקרים. אפשר גם <b>Ctrl+Enter</b> להרצה.</li>
+<li>תקועים? יש <b>💡 רמז</b>, ובסוף גם <b>👁 פתרון</b>. עדיף לנסות קודם לבד.</li>
+<li>ההתקדמות נשמרת במחשב שלכם, אפשר לסגור ולחזור.</li>
+</ul></div>
+<div class="callout warn"><span class="ct">חשוב לדעת</span>
+<p>מנוע הפייתון נטען מהאתר, ולכן צריך חיבור לאינטרנט. הנקודה בראש העמוד מתחלפת לירוקה כשהמנוע מוכן (בפעם הראשונה זה לוקח כמה שניות).</p></div>
+<h3>מה בפנים?</h3>
+<ol>
+<li>חזרה על היסודות: משתנים, מחרוזות ואופרטורים</li>
+<li>תנאים</li>
+<li>לולאות <code>while</code> ו-<code>for</code></li>
+<li>רשימות</li>
+<li>מילונים</li>
+<li>★ רשימה בתוך רשימה (שיעור 7)</li>
+<li>★ לולאות מקוננות (שיעור 7, עם הכי הרבה תרגול)</li>
+<li>אתגרי סיכום ומגרש חופשי</li>
+</ol>`},
+{t:'code', title:'חימום: התוכנית הראשונה', prompt:`<p>נבדוק שהכול עובד. שנו את הקוד כך שידפיס <code>Hello, </code> ואחריו <b>השם שלכם</b> (למשל <code>Hello, Dana</code>), לחצו <b>▶ הרצה</b> ואז <b>✓ בדיקה</b>.</p>`,
+ starter:r`print("Hello, Magshimim!")`,
+ check:r`
+assert len(_lines) == 1, 'הקוד צריך להדפיס שורה אחת בלבד'
+assert _lines[0].startswith('Hello, ') and len(_lines[0]) > 7, 'ההדפסה צריכה להיות בצורה Hello, ואחריו השם שלכם'
+assert 'Magshimim' not in _lines[0], 'החליפו את Magshimim בשם שלכם'
+`,
+ hints:[`שנו רק את הטקסט שבתוך המרכאות.`],
+ solution:r`print("Hello, Dana")`}
+]},
+
+/* ---------------- יסודות ---------------- */
+{key:'basics', name:'יסודות', steps:[
+{t:'slide', title:'משתנים וטיפוסי נתונים', html:`
+<p>משתנה הוא <b>שם</b> שמצביע על <b>ערך</b>. הטיפוס של המשתנה נקבע לפי הערך שהוא מחזיק.</p>
+<table class="t"><thead><tr><th>טיפוס</th><th>מה זה</th><th>דוגמה</th></tr></thead><tbody>
+<tr><td><code>int</code></td><td>מספר שלם</td><td><code>16</code></td></tr>
+<tr><td><code>float</code></td><td>מספר עשרוני</td><td><code>1.7</code></td></tr>
+<tr><td><code>str</code></td><td>מחרוזת (טקסט)</td><td><code>"Dana"</code></td></tr>
+<tr><td><code>bool</code></td><td>אמת או שקר</td><td><code>True</code></td></tr>
+<tr><td><code>list</code></td><td>רשימה</td><td><code>[1, 2, 3]</code></td></tr>
+<tr><td><code>dict</code></td><td>מילון</td><td><code>{"a": 1}</code></td></tr>
+</tbody></table>
+${py`age = 16
+name = "Dana"
+print(type(age))     # <class 'int'>
+print(type(name))    # <class 'str'>`}
+<div class="callout warn"><span class="ct">שימו לב</span><p><code>input()</code> תמיד מחזירה <b>מחרוזת</b>. כדי לקבל מספר כותבים <code>int(input())</code>.</p></div>`},
+{t:'quiz', q:`מה יודפס?`, code:r`x = "5"
+y = 3
+print(x * y)`, opts:[`15`,`555`,`8`,`שגיאה (TypeError)`], a:1, mono:true,
+ why:`מחרוזת כפול מספר שלם חוזרת על המחרוזת: <code>"5"</code> שלוש פעמים. זו לא פעולה חשבונית.`},
+{t:'quiz', q:`מה יודפס?`, code:r`print(7 + 3, "7" + "3")`, opts:[`10 10`,`73 73`,`10 73`,`שגיאה`], a:2, mono:true,
+ why:`בין מספרים <code>+</code> מחבר חשבונית (10), ובין מחרוזות הוא משרשר ("73"). הפסיק ב-print מפריד ברווח.`},
+{t:'slide', title:'הדפסה ואופרטורים', html:`
+<table class="t"><thead><tr><th>אופרטור</th><th>פעולה</th><th>דוגמה</th><th>תוצאה</th></tr></thead><tbody>
+<tr><td><code>+ - *</code></td><td>חיבור, חיסור, כפל</td><td><code>7 * 2</code></td><td><code>14</code></td></tr>
+<tr><td><code>/</code></td><td>חילוק (תמיד float)</td><td><code>7 / 2</code></td><td><code>3.5</code></td></tr>
+<tr><td><code>//</code></td><td>חילוק שלם</td><td><code>7 // 2</code></td><td><code>3</code></td></tr>
+<tr><td><code>%</code></td><td>שארית (מודולו)</td><td><code>7 % 2</code></td><td><code>1</code></td></tr>
+<tr><td><code>**</code></td><td>חזקה</td><td><code>2 ** 3</code></td><td><code>8</code></td></tr>
+</tbody></table>
+<p>הדפסה נוחה עם <b>f-string</b>: אות <code>f</code> לפני המרכאות, וכל ביטוי בתוך סוגריים מסולסלים:</p>
+${py`name = "Dana"
+age = 16
+print(f"{name} is {age} years old")      # Dana is 16 years old
+print(f"Next year: {age + 1}")           # Next year: 17`}
+<div class="callout def"><span class="ct">טריק שימושי</span><p><code>x % 2 == 0</code> בודק אם <code>x</code> זוגי. באופן כללי, <code>x % k == 0</code> אומר ש-<code>x</code> מתחלק ב-<code>k</code> ללא שארית.</p></div>`},
+{t:'quiz', q:`מה יודפס?`, code:r`print(17 // 5, 17 % 5, 2 ** 3)`, opts:[`3.4 2 6`,`3 2 8`,`3 3 8`,`3 2 6`], a:1, mono:true,
+ why:`17 // 5 = 3 (כמה פעמים 5 נכנס ב-17), 17 % 5 = 2 (מה נשאר), ו-2 ** 3 = 8.`},
+{t:'quiz', q:`איזה ביטוי יהיה <code>True</code> בדיוק כאשר <code>x</code> מתחלק ב-4 ללא שארית?`, opts:[`x // 4 == 0`,`x % 4 == 0`,`x / 4 == 0`,`x % 4 == 4`], a:1, mono:true,
+ why:`שארית 0 פירושה התחלקות. <code>x % 4</code> לעולם לא יכול להיות 4 (השארית תמיד קטנה מ-4).`},
+{t:'code', title:'f-string', prompt:`<p>הדפיסו משפט בעזרת <b>f-string</b> (ולא בחיבור מחרוזות), לפי הערכים שבמשתנים. לדוגמה: <code>Dana is 16 years old</code></p>`,
+ starter:r`name = "Dana"
+age = 16
+# הדפיסו: Dana is 16 years old
+# השתמשו ב-f-string`,
+ check:r`
+EL(f"{name} is {age} years old")
+assert 'f"' in _code or "f'" in _code, 'השתמשו ב-f-string (האות f לפני המרכאות)'
+`,
+ hints:[`<code>print(f"...")</code> ובתוך המרכאות שמים את המשתנים בסוגריים מסולסלים.`],
+ solution:r`name = "Dana"
+age = 16
+print(f"{name} is {age} years old")`},
+{t:'code', title:'שעות ודקות', prompt:`<p>נתון מספר דקות. חשבו כמה שעות שלמות ו<b>כמה דקות נשארו</b> בעזרת <code>//</code> ו-<code>%</code>, והדפיסו בפורמט: <code>2 hours and 15 minutes</code></p><p class="note">הבדיקה מריצה את הקוד שלכם גם עם ערכים אחרים של <code>total_minutes</code>.</p>`,
+ starter:r`total_minutes = 135
+# חשבו שעות ודקות בעזרת // ו-%
+# הדפיסו: 2 hours and 15 minutes`,
+ check:r`
+for v in (135, 60, 59, 200):
+    CASE(f"{v // 60} hours and {v % 60} minutes", total_minutes=v)
+`,
+ hints:[`שעות שלמות = <code>total_minutes // 60</code>. הדקות שנשארו = <code>total_minutes % 60</code>.`],
+ solution:r`total_minutes = 135
+hours = total_minutes // 60
+minutes = total_minutes % 60
+print(f"{hours} hours and {minutes} minutes")`},
+{t:'slide', title:'מחרוזות: גישה וחיתוך', html:`
+<p>מחרוזת היא <b>רצף של תווים</b>. ניגשים לתו לפי אינדקס (מתחילים מ-0) וחותכים קטע עם <code>[התחלה:סוף:קפיצה]</code>. התו של <b>הסוף לא נכלל</b>.</p>
+${ix(['P','y','t','h','o','n'])}
+${py`word = "Python"
+print(word[0])       # P
+print(word[-1])      # n    (אינדקס שלילי סופר מהסוף)
+print(word[1:4])     # yth  (הסוף לא כלול)
+print(word[::-1])    # nohtyP
+print(len(word))     # 6`}
+<table class="t"><thead><tr><th>מתודה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code>s.upper()</code> / <code>s.lower()</code></td><td>אותיות גדולות / קטנות</td></tr>
+<tr><td><code>s.replace("a", "b")</code></td><td>מחליפה כל מופע</td></tr>
+<tr><td><code>s.count("a")</code></td><td>כמה פעמים מופיע</td></tr>
+<tr><td><code>s.startswith("a")</code> / <code>s.endswith("a")</code></td><td>בודקת התחלה / סוף</td></tr>
+<tr><td><code>"a" in s</code></td><td>האם מופיע בתוך המחרוזת</td></tr>
+</tbody></table>
+<div class="callout warn"><span class="ct">מחרוזת אי אפשר לשנות</span><p><code>word[0] = "J"</code> גורם ל-<code>TypeError</code>. כדי "לשנות" יוצרים מחרוזת חדשה.</p></div>`},
+{t:'quiz', q:`מה יודפס?`, code:r`s = "Magshimim"
+print(s[0:3], s[-1])`, opts:[`Mag m`,`Mags m`,`Ma m`,`Mag M`], a:0, mono:true,
+ why:`<code>s[0:3]</code> לוקח את האינדקסים 0, 1, 2 ("Mag"), ו-<code>s[-1]</code> הוא התו האחרון ("m").`},
+{t:'quiz', q:`מה יקרה כשנריץ את הקוד?`, code:r`teacher = "Rona"
+teacher[1] = "i"
+print(teacher)`, opts:[`יודפס Rina`,`יודפס Riona`,`TypeError`,`IndexError`], a:2, mono:false,
+ why:`מחרוזות הן <b>immutable</b> (בלתי ניתנות לשינוי), ולכן השמה לתו בתוכן גורמת ל-<code>TypeError</code>. ברשימות זה כן אפשרי.`},
+{t:'code', title:'חיתוך מחרוזת', prompt:`<p>הדפיסו, <b>כל אחד בשורה נפרדת</b>: האות הראשונה של <code>word</code>, האות האחרונה שלה, והמילה כולה הפוכה (בעזרת חיתוך).</p>`,
+ starter:r`word = "Python"
+# הדפיסו בשלוש שורות: האות הראשונה, האחרונה, והמילה הפוכה`,
+ check:r`
+for w in ("Python", "Magshimim", "abc"):
+    CASE([w[0], w[-1], w[::-1]], word=w)
+`,
+ hints:[`האות האחרונה: <code>word[-1]</code>. הפוך: <code>word[::-1]</code>.`],
+ solution:r`word = "Python"
+print(word[0])
+print(word[-1])
+print(word[::-1])`}
+]},
+
+/* ---------------- תנאים ---------------- */
+{key:'cond', name:'תנאים', steps:[
+{t:'slide', title:'if, elif, else', html:`
+<p>תנאי הוא שאלה שהתשובה עליה היא <code>True</code> או <code>False</code>. התוכנית בודקת את התנאים <b>לפי הסדר</b>, מבצעת את הבלוק של <b>הראשון שנכון</b>, ואז יוצאת מהשרשרת כולה.</p>
+${py`age = 9
+if age > 10:
+    print("smartphone")
+elif age > 7:
+    print("toy phone")      # זה יודפס
+else:
+    print("nothing")
+print("Bye!")               # בלי הזחה: יודפס תמיד`}
+<ul>
+<li><b>הזחה</b> (4 רווחים) קובעת מה שייך לבלוק.</li>
+<li>שרשרת עם <code>elif</code> מפעילה לכל היותר בלוק אחד. כמה <code>if</code> נפרדים נבדקים כל אחד לחוד.</li>
+<li>אפשר לחבר תנאים עם <code>and</code>, <code>or</code>, <code>not</code>.</li>
+<li>השוואה: <code>==</code> (שווה), <code>!=</code>, <code>&lt;</code>, <code>&lt;=</code>, <code>&gt;</code>, <code>&gt;=</code>. שימו לב: <code>=</code> היא השמה, <code>==</code> היא בדיקה.</li>
+</ul>`},
+{t:'quiz', q:`מה יודפס?`, code:r`score = 85
+if score >= 60:
+    print("Pass")
+elif score >= 90:
+    print("Excellent")
+else:
+    print("Fail")`, opts:[`Excellent`,`Pass`,`Pass ואחריו Excellent`,`Fail`], a:1, mono:true,
+ why:`התנאי הראשון (<code>score >= 60</code>) נכון, אז מבצעים רק אותו ויוצאים מהשרשרת. ה-<code>elif</code> לעולם לא ייבדק. סדרו תנאים מהמצומצם אל הרחב.`},
+{t:'quiz', q:`מה יודפס?`, code:r`x = 5
+print(x > 3 and x < 5, x < 3 or x == 5)`, opts:[`True True`,`False True`,`True False`,`False False`], a:1, mono:true,
+ why:`<code>x > 3 and x < 5</code>: השני שקרי (5 אינו קטן מ-5), לכן הכול False. <code>x < 3 or x == 5</code>: מספיק שאחד נכון, והשני נכון, לכן True.`},
+{t:'quiz', q:`מה יודפס?`, code:r`age = 15
+if age > 10:
+    print("A")
+if age > 7:
+    print("B")
+else:
+    print("C")`, opts:[`A בלבד`,`A ואחריו B`,`B בלבד`,`A ואחריו C`], a:1, mono:false,
+ why:`אלה <b>שני</b> תנאי <code>if</code> נפרדים (השני לא <code>elif</code>), ולכן שניהם נבדקים. הראשון נכון ומדפיס A, והשני נכון ומדפיס B. ה-<code>else</code> שייך רק לשני.`},
+{t:'code', title:'FizzBuzz', prompt:`<p>הדפיסו לפי <code>n</code>:</p><div class="tasks"><ul><li>מתחלק גם ב-3 וגם ב-5: <code>FizzBuzz</code></li><li>רק ב-3: <code>Fizz</code></li><li>רק ב-5: <code>Buzz</code></li><li>אחרת: המספר עצמו</li></ul></div>`,
+ starter:r`n = 15
+# כתבו כאן שרשרת if / elif / else`,
+ check:r`
+def want(v):
+    if v % 15 == 0: return 'FizzBuzz'
+    if v % 3 == 0: return 'Fizz'
+    if v % 5 == 0: return 'Buzz'
+    return str(v)
+for v in (15, 9, 10, 7, 30, 1):
+    CASE(want(v), n=v)
+`,
+ hints:[`בדקו קודם את המקרה הכי מצומצם (מתחלק גם ב-3 וגם ב-5). למה הוא חייב להיות ראשון?`,`התנאי: <code>n % 3 == 0 and n % 5 == 0</code>`],
+ solution:r`n = 15
+if n % 3 == 0 and n % 5 == 0:
+    print("FizzBuzz")
+elif n % 3 == 0:
+    print("Fizz")
+elif n % 5 == 0:
+    print("Buzz")
+else:
+    print(n)`},
+{t:'code', title:'מחיר כרטיס', prompt:`<p>הדפיסו את מחיר הכרטיס לפי <code>age</code>:</p><div class="tasks"><ul><li>מתחת לגיל 5: <code>Free</code></li><li>5 עד 12 (כולל): <code>Child: 20</code></li><li>65 ומעלה: <code>Senior: 25</code></li><li>כל השאר: <code>Adult: 40</code></li></ul></div>`,
+ starter:r`age = 30
+# כתבו כאן את התנאים`,
+ check:r`
+def want(a):
+    if a < 5: return 'Free'
+    if a <= 12: return 'Child: 20'
+    if a >= 65: return 'Senior: 25'
+    return 'Adult: 40'
+for v in (3, 5, 12, 13, 40, 64, 65, 90):
+    CASE(want(v), age=v)
+`,
+ hints:[`שימו לב לקצוות: גיל 5 ו-12 שייכים ל"ילד", וגיל 65 שייך ל"מבוגר מעל".`],
+ solution:r`age = 30
+if age < 5:
+    print("Free")
+elif age <= 12:
+    print("Child: 20")
+elif age >= 65:
+    print("Senior: 25")
+else:
+    print("Adult: 40")`},
+{t:'code', title:'אתגר: שנה מעוברת', challenge:true, prompt:`<p>שנה מעוברת היא שנה שמתחלקת ב-4, <b>חוץ</b> משנים שמתחלקות ב-100, <b>אלא אם כן</b> הן מתחלקות גם ב-400. הדפיסו <code>Leap year</code> או <code>Not a leap year</code>.</p><p class="note">דוגמאות: 2024 מעוברת, 1900 לא, 2000 כן.</p>`,
+ starter:r`year = 2024
+# כתבו כאן`,
+ check:r`
+def want(y):
+    return 'Leap year' if (y % 4 == 0 and (y % 100 != 0 or y % 400 == 0)) else 'Not a leap year'
+for v in (2024, 1900, 2000, 2023, 2100, 1996, 2400):
+    CASE(want(v), year=v)
+`,
+ hints:[`אפשר לבנות תנאי אחד: מתחלק ב-4 <b>וגם</b> (לא מתחלק ב-100 <b>או</b> מתחלק ב-400). שימו לב לסוגריים.`],
+ solution:r`year = 2024
+if year % 4 == 0 and (year % 100 != 0 or year % 400 == 0):
+    print("Leap year")
+else:
+    print("Not a leap year")`}
+]},
+
+/* ---------------- לולאות ---------------- */
+{key:'loops', name:'לולאות', steps:[
+{t:'slide', title:'לולאת while', html:`
+<p><code>while</code> ממשיכה לבצע את הבלוק <b>כל עוד התנאי נכון</b>. שימוש נכון כולל שלושה צעדים:</p>
+<ol><li><b>אתחול</b> של משתנה הלולאה</li><li><b>תנאי</b> הלולאה</li><li><b>שינוי</b> משתנה הלולאה, כפעולה <b>אחרונה</b> בבלוק</li></ol>
+${py`i = 0                    # 1. אתחול
+while i < 3:              # 2. תנאי
+    print("what's up?")
+    i = i + 1             # 3. שינוי`}
+<div class="callout warn"><span class="ct">לולאה אינסופית</span><p>אם משתנה הלולאה אף פעם לא משתנה, התנאי נשאר <code>True</code> לנצח. טיפ לדיבאג: מדפיסים את משתנה הלולאה בתוך הבלוק ורואים אם הוא זז.</p></div>`},
+{t:'quiz', q:`מה יודפס?`, code:r`i = 1
+while i < 20:
+    i = i * 2
+    print(i)`, opts:[`2 4 8 16`,`1 2 4 8 16`,`2 4 8 16 32`,`4 8 16 32`], a:2, mono:true,
+ why:`כשהערך 16 נכנס ללולאה (16 &lt; 20) הוא הופך ל-32 ומודפס. רק אז התנאי נכשל. התנאי נבדק <b>לפני</b> הכפלה, לא אחריה.`},
+{t:'quiz', q:`איזה תיקון יעצור את הלולאה האינסופית?`, code:r`i = 10
+while i != 0:
+    print("YAY")`, opts:[`להוסיף בתוך הלולאה <code>i = i - 1</code>`,`להחליף את ההדפסה ל-<code>print(i)</code>`,`להוסיף לפני הלולאה <code>i = 10</code>`,`להחליף את התנאי ל-<code>i == 0</code>`], a:0, mono:false,
+ why:`משתנה הלולאה חייב להשתנות בתוך הבלוק עד שהתנאי נעשה False. אפשרות ב' רק תדפיס 10 לנצח, ו-ד' אפילו לא תיכנס ללולאה.`},
+{t:'slide', title:'לולאת for, range, break, continue', html:`
+<p><code>for</code> עוברת על <b>כל איבר ברצף</b> (מחרוזת, רשימה, <code>range</code> ועוד).</p>
+${py`for ch in "Hi!":
+    print(ch)              # H  i  !
+
+for i in range(1, 6):      # 1,2,3,4,5  (הסוף לא כלול)
+    print(i)`}
+<table class="t"><thead><tr><th>קריאה</th><th>הרצף</th></tr></thead><tbody>
+<tr><td><code>range(5)</code></td><td>0, 1, 2, 3, 4</td></tr>
+<tr><td><code>range(2, 6)</code></td><td>2, 3, 4, 5</td></tr>
+<tr><td><code>range(0, 10, 3)</code></td><td>0, 3, 6, 9</td></tr>
+<tr><td><code>range(10, 0, -1)</code></td><td>10, 9, 8, ... , 1</td></tr>
+</tbody></table>
+<p><b>break</b> עוצרת את הלולאה לגמרי. <b>continue</b> מדלגת לסיבוב הבא.</p>
+${py`for i in range(1, 6):
+    if i == 3:
+        continue     # מדלגים על 3
+    print(i)         # 1 2 4 5`}`},
+{t:'quiz', q:`מה הרצף שמייצר <code>range(2, 10, 3)</code>?`, opts:[`2, 5, 8`,`2, 5, 8, 11`,`2, 3, 4`,`3, 6, 9`], a:0, mono:true,
+ why:`מתחילים ב-2 ומוסיפים 3 בכל פעם: 2, 5, 8. הבא הוא 11 והוא כבר מעבר ל-10, והסוף (10) גם ככה לא נכלל.`},
+{t:'quiz', q:`מה יודפס (כל המספרים באותה שורה)?`, code:r`for i in range(1, 6):
+    if i == 3:
+        continue
+    print(i, end=" ")`, opts:[`1 2`,`1 2 3 4 5`,`1 2 4 5`,`4 5`], a:2, mono:true,
+ why:`<code>continue</code> מדלגת רק על הסיבוב של 3. אילו הייתה כאן <code>break</code> הלולאה הייתה נעצרת והפלט היה <code>1 2</code>.`},
+{t:'code', title:'סכום המספרים', prompt:`<p>חשבו בעזרת <b>לולאה</b> את הסכום <code>1 + 2 + ... + n</code> והדפיסו אותו. בלי הפקודה <code>sum</code>.</p>`,
+ starter:r`n = 10
+# הדפיסו את 1 + 2 + ... + n`,
+ check:r`
+assert 'sum(' not in _code, 'התרגיל הוא בלי הפקודה sum. השתמשו בלולאה ובמשתנה עזר'
+for v in (10, 100, 1, 0):
+    CASE(v * (v + 1) // 2, n=v)
+`,
+ hints:[`צרו משתנה <code>total = 0</code> לפני הלולאה, ובכל סיבוב הוסיפו אליו את המספר הנוכחי.`,`<code>for i in range(1, n + 1):</code>`],
+ solution:r`n = 10
+total = 0
+for i in range(1, n + 1):
+    total = total + i
+print(total)`},
+{t:'code', title:'ספירה לאחור', prompt:`<p>בעזרת <code>while</code> הדפיסו את המספרים מ-10 עד 1 (כל אחד בשורה), ובסוף הדפיסו <code>Liftoff!</code></p>`,
+ starter:r`count = 10
+# כתבו כאן לולאת while`,
+ check:r`
+assert 'while' in _code, 'התרגיל דורש לולאת while'
+EL(*range(10, 0, -1), 'Liftoff!')
+`,
+ hints:[`התנאי: <code>count &gt; 0</code>, ובסוף הבלוק <code>count = count - 1</code>.`],
+ solution:r`count = 10
+while count > 0:
+    print(count)
+    count = count - 1
+print("Liftoff!")`},
+{t:'code', title:'לוח הכפל', prompt:`<p>הדפיסו את לוח הכפל של <code>num</code> מ-1 עד 10, בפורמט: <code>7 * 1 = 7</code></p>`,
+ starter:r`num = 7
+# הדפיסו 10 שורות`,
+ check:r`
+for v in (7, 3, 10):
+    CASE([f"{v} * {i} = {v * i}" for i in range(1, 11)], num=v)
+`,
+ hints:[`<code>for i in range(1, 11):</code> ובתוכה <code>print(f"{num} * {i} = {num * i}")</code>`],
+ solution:r`num = 7
+for i in range(1, 11):
+    print(f"{num} * {i} = {num * i}")`},
+{t:'code', title:'ספירת תנועות', prompt:`<p>עברו על כל התווים ב-<code>text</code> בעזרת <code>for</code> והדפיסו <b>כמה תנועות</b> (<code>a e i o u</code>, אותיות גדולות או קטנות) יש בו.</p>`,
+ starter:r`text = "Hello Magshimim"
+# הדפיסו את מספר התנועות`,
+ check:r`
+for v in ("Hello Magshimim", "PYTHON", "sky", "AEIOUaeiou", "Programming is fun"):
+    CASE(sum(ch in 'aeiouAEIOU' for ch in v), text=v)
+`,
+ hints:[`<code>if ch in "aeiouAEIOU":</code> ומגדילים מונה ב-1.`],
+ solution:r`text = "Hello Magshimim"
+count = 0
+for ch in text:
+    if ch in "aeiouAEIOU":
+        count = count + 1
+print(count)`},
+{t:'code', title:'עד שהמספר גדול מ-10', inputs:['2','3','50'], prompt:`<p>התוכנית קולטת מספר. כל עוד המספר <b>לא גדול מ-10</b>, היא מדפיסה <code>Oops... not greater than 10</code> וקולטת מספר חדש. בסוף היא מדפיסה <code>Thank you :)</code></p><p class="note">כאן הקלט נשלח אוטומטית: 2, אחר כך 3, אחר כך 50. השורה הראשונה כבר כתובה.</p>`,
+ starter:r`num = int(input("Please write a number greater than 10: "))
+# המשיכו מכאן`,
+ check:r`
+oops = sum('Oops' in l for l in _lines)
+assert oops == 2, f'עם הקלטים 2, 3, 50 ציפינו להודעת Oops פעמיים, אבל היא הודפסה {oops} פעמים'
+assert _inputs_left == 0, 'התוכנית לא קלטה את כל המספרים. בדקו שהלולאה ממשיכה לקלוט'
+assert _lines and _lines[-1] == 'Thank you :)', 'השורה האחרונה צריכה להיות Thank you :)'
+`,
+ hints:[`<code>while num &lt;= 10:</code> ובתוך הבלוק: הדפסה, ואז קליטה חדשה. הקליטה היא הפעולה <b>האחרונה</b> בבלוק.`],
+ solution:r`num = int(input("Please write a number greater than 10: "))
+while num <= 10:
+    print("Oops... not greater than 10")
+    num = int(input("Please write a number greater than 10: "))
+print("Thank you :)")`},
+{t:'code', title:'עצרת', prompt:`<p>חשבו את <code>n!</code> (עצרת: המכפלה <code>1 * 2 * ... * n</code>) והדפיסו. עצרת של 0 היא 1. בלי להשתמש ב-<code>factorial</code>.</p>`,
+ starter:r`n = 5
+# הדפיסו את n!`,
+ check:r`
+import math
+assert 'factorial' not in _code, 'חשבו בעצמכם בעזרת לולאה'
+for v in (5, 1, 6, 0, 10):
+    CASE(math.factorial(v), n=v)
+`,
+ hints:[`בדומה לסכום, אבל משתנה העזר מתחיל מ-1 (ולא מ-0) ומכפילים בו.`],
+ solution:r`n = 5
+result = 1
+for i in range(1, n + 1):
+    result = result * i
+print(result)`},
+{t:'code', title:'אתגר: האם המספר ראשוני?', challenge:true, prompt:`<p>הדפיסו <code>prime</code> אם <code>n</code> ראשוני (מתחלק ללא שארית רק ב-1 ובעצמו), אחרת <code>not prime</code>. שימו לב: 1 אינו ראשוני.</p>`,
+ starter:r`n = 17
+# כתבו כאן`,
+ check:r`
+def want(v):
+    if v < 2: return 'not prime'
+    for d in range(2, v):
+        if v % d == 0: return 'not prime'
+    return 'prime'
+for v in (2, 7, 9, 1, 15, 17, 25, 97, 100):
+    CASE(want(v), n=v)
+`,
+ hints:[`הניחו שהמספר ראשוני (<code>is_prime = True</code>), ועברו על המחלקים האפשריים <code>2</code> עד <code>n - 1</code>. אם אחד מחלק, שנו ל-<code>False</code>.`,`אל תשכחו שבמקרה של <code>n = 1</code> התשובה "לא ראשוני".`],
+ solution:r`n = 17
+is_prime = n > 1
+for d in range(2, n):
+    if n % d == 0:
+        is_prime = False
+if is_prime:
+    print("prime")
+else:
+    print("not prime")`}
+]},
+
+/* ---------------- רשימות ---------------- */
+{key:'lists', name:'רשימות', steps:[
+{t:'slide', title:'רשימות: גישה וחיתוך', html:`
+<p>רשימה שומרת כמה ערכים <b>לפי סדר</b>, והערכים יכולים להיות מכל טיפוס. כל ערך נקרא <b>איבר</b> ויש לו <b>אינדקס</b>.</p>
+${ix([10,20,30,40,50])}
+<p class="note">למעלה: אינדקס רגיל (מ-0). למטה: אינדקס שלילי (מהסוף).</p>
+${py`nums = [10, 20, 30, 40, 50]
+print(nums[0])       # 10
+print(nums[-1])      # 50
+print(len(nums))     # 5
+print(nums[5])       # IndexError: האינדקס מחוץ לטווח`}
+<h3>חיתוך <code>[התחלה:סוף:קפיצה]</code></h3>
+<table class="t"><thead><tr><th>ביטוי</th><th>תוצאה</th></tr></thead><tbody>
+<tr><td><code>nums[1:4]</code></td><td><code>[20, 30, 40]</code></td></tr>
+<tr><td><code>nums[:2]</code></td><td><code>[10, 20]</code></td></tr>
+<tr><td><code>nums[3:]</code></td><td><code>[40, 50]</code></td></tr>
+<tr><td><code>nums[::2]</code></td><td><code>[10, 30, 50]</code></td></tr>
+<tr><td><code>nums[::-1]</code></td><td><code>[50, 40, 30, 20, 10]</code></td></tr>
+</tbody></table>`},
+{t:'quiz', q:`מה יודפס?`, code:r`nums = [10, 20, 30, 40, 50]
+print(nums[1:4])`, opts:[`[10, 20, 30, 40]`,`[20, 30, 40, 50]`,`[20, 30, 40]`,`[20, 30]`], a:2, mono:true,
+ why:`החיתוך מתחיל באינדקס 1 (הערך 20) ונעצר <b>לפני</b> אינדקס 4. לכן: 20, 30, 40.`},
+{t:'quiz', q:`מה יודפס?`, code:r`nums = [10, 20, 30, 40, 50]
+print(nums[-2], nums[::2], nums[::-1][0])`, opts:[`40 [10, 30, 50] 50`,`30 [10, 30, 50] 10`,`40 [20, 40] 50`,`40 [10, 30, 50] 10`], a:0, mono:true,
+ why:`<code>nums[-2]</code> = 40. <code>nums[::2]</code> לוקח כל איבר שני: [10, 30, 50]. <code>nums[::-1]</code> הופכת את הרשימה, והאיבר הראשון בה הוא 50.`},
+{t:'quiz', q:`מה יקרה?`, code:r`nums = [1, 2, 3]
+for i in range(len(nums) + 1):
+    print(nums[i])`, opts:[`יודפסו 1, 2, 3 ואז תהיה שגיאה <code>IndexError</code>`,`יודפסו 1, 2, 3 בלבד`,`שגיאה כבר בהתחלה, לפני כל הדפסה`,`יודפסו 0, 1, 2, 3`], a:0, mono:false,
+ why:`<code>range(4)</code> נותן 0, 1, 2, 3. אינדקס 3 כבר לא קיים (לרשימה יש אינדקסים 0 עד 2), אבל שלוש ההדפסות הראשונות הצליחו.`},
+{t:'slide', title:'רשימות: פעולות ומתודות', html:`
+<p>רשימה <b>ניתנת לשינוי</b> (בניגוד למחרוזת):</p>
+<table class="t"><thead><tr><th>פעולה</th><th>מה היא עושה</th></tr></thead><tbody>
+<tr><td><code>a[2] = 99</code></td><td>מחליפה את האיבר באינדקס 2</td></tr>
+<tr><td><code>a.append(x)</code></td><td>מוסיפה איבר <b>בסוף</b></td></tr>
+<tr><td><code>a.insert(i, x)</code></td><td>מוסיפה איבר במקום <code>i</code></td></tr>
+<tr><td><code>a.remove(x)</code></td><td>מוחקת את המופע <b>הראשון</b> של הערך</td></tr>
+<tr><td><code>a.count(x)</code></td><td>כמה פעמים הערך מופיע</td></tr>
+<tr><td><code>a.sort()</code> / <code>a.reverse()</code></td><td>ממיינת / הופכת את הרשימה עצמה</td></tr>
+<tr><td><code>a + b</code>, <code>a * 3</code></td><td>שרשור וחזרה (רק בין רשימות / עם מספר)</td></tr>
+<tr><td><code>x in a</code></td><td>האם הערך נמצא ברשימה</td></tr>
+</tbody></table>
+${py`a = [1, 2, 3]
+a.append(4)         # [1, 2, 3, 4]
+a.insert(1, 50)     # [1, 50, 2, 3, 4]
+a = a + [7, 8]      # [1, 50, 2, 3, 4, 7, 8]
+a = a + 5           # TypeError: אי אפשר לשרשר מספר לרשימה`}`},
+{t:'quiz', q:`מה יודפס?`, code:r`a = [1, 2, 3]
+a.append([4, 5])
+print(len(a))`, opts:[`3`,`5`,`4`,`שגיאה`], a:2, mono:true,
+ why:`<code>append</code> מוסיפה את מה שקיבלה <b>כאיבר אחד</b>. כאן האיבר הוא הרשימה <code>[4, 5]</code>, ולכן האורך הוא 4. כדי להוסיף את 4 ו-5 בנפרד משתמשים ב-<code>+</code>.`},
+{t:'quiz', q:`מה יודפס?`, code:r`a = [1, 2, 1, 3, 1]
+a.remove(1)
+print(a, a.count(1))`, opts:[`[2, 3] 0`,`[2, 1, 3, 1] 2`,`[2, 1, 3, 1] 3`,`[1, 2, 1, 3] 1`], a:1, mono:true,
+ why:`<code>remove</code> מוחקת רק את המופע <b>הראשון</b> של הערך. נשארו עוד שני 1.`},
+{t:'quiz', q:`איזו שורה תגרום ל-<code>TypeError</code>?`, opts:[`a = a + [4]`,`a = a + 4`,`a += [4]`,`a = a * 2`], a:1, mono:true,
+ why:`אפשר לשרשר רשימה לרשימה בלבד. <code>a + 4</code> מנסה לחבר רשימה ומספר.`},
+{t:'code', title:'סידור הרשימה של הירקן', prompt:`<p>בצעו על <code>fruits</code>:</p><div class="tasks"><ol><li>הוסיפו <code>"date"</code> בסוף</li><li>הכניסו <code>"kiwi"</code> לאינדקס 1</li><li>מחקו את <code>"banana"</code></li></ol></div><p>הרשימה הסופית שמודפסת צריכה להיות <code>['apple', 'kiwi', 'cherry', 'date']</code>.</p>`,
+ starter:r`fruits = ["apple", "banana", "cherry"]
+# בצעו את שלוש הפעולות
+print(fruits)`,
+ check:r`
+E(fruits, ['apple', 'kiwi', 'cherry', 'date'], 'הרשימה fruits')
+EL(str(fruits))
+`,
+ hints:[`<code>append</code>, <code>insert(1, ...)</code> ו-<code>remove</code>. בצעו אותן בסדר שבו הן מופיעות.`],
+ solution:r`fruits = ["apple", "banana", "cherry"]
+fruits.append("date")
+fruits.insert(1, "kiwi")
+fruits.remove("banana")
+print(fruits)`},
+{t:'code', title:'Slicing Pro', prompt:`<p>בעזרת חיתוך בלבד, השלימו את המשתנים:</p><div class="tasks"><ul><li><code>first3</code>: שלושת האיברים הראשונים</li><li><code>last3</code>: שלושת האיברים האחרונים</li><li><code>middle</code>: מאינדקס 3 ועד אינדקס 7 <b>כולל</b></li><li><code>rev</code>: הרשימה בסדר הפוך</li><li><code>every_second</code>: כל איבר שני, מההתחלה</li></ul></div>`,
+ starter:r`numbers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+first3 = []         # החליפו בחיתוך
+last3 = []
+middle = []
+rev = []
+every_second = []`,
+ check:r`
+E(first3, [10, 20, 30], 'first3')
+E(last3, [80, 90, 100], 'last3')
+E(middle, [40, 50, 60, 70, 80], 'middle')
+E(rev, [100, 90, 80, 70, 60, 50, 40, 30, 20, 10], 'rev')
+E(every_second, [10, 30, 50, 70, 90], 'every_second')
+`,
+ hints:[`<code>first3 = numbers[:3]</code>, <code>last3 = numbers[-3:]</code>`,`אם הסוף לא נכלל, כדי לכלול אינדקס 7 צריך לכתוב <code>8</code> כסוף החיתוך.`],
+ solution:r`numbers = [10, 20, 30, 40, 50, 60, 70, 80, 90, 100]
+first3 = numbers[:3]
+last3 = numbers[-3:]
+middle = numbers[3:8]
+rev = numbers[::-1]
+every_second = numbers[::2]`},
+{t:'code', title:'ממוצע ציונים', prompt:`<p>חשבו את ממוצע הציונים <b>בעזרת לולאה</b> (בלי <code>sum</code>) והדפיסו: <code>Average: 86.8</code></p>`,
+ starter:r`grades = [90, 85, 78, 92, 88, 95, 87, 79, 91, 83]
+# חשבו והדפיסו את הממוצע`,
+ check:r`
+assert 'sum(' not in _code, 'התרגיל הוא בלי הפקודה sum. השתמשו בלולאה ובמשתנה עזר'
+for gs in ([90, 85, 78, 92, 88, 95, 87, 79, 91, 83], [100, 50], [70, 71, 72]):
+    CASE(f"Average: {sum(gs) / len(gs)}", grades=gs)
+`,
+ hints:[`סכמו בלולאה למשתנה <code>total</code>, ובסוף חלקו ב-<code>len(grades)</code>.`],
+ solution:r`grades = [90, 85, 78, 92, 88, 95, 87, 79, 91, 83]
+total = 0
+for g in grades:
+    total = total + g
+print(f"Average: {total / len(grades)}")`},
+{t:'code', title:'המספר הגדול ביותר', prompt:`<p>מצאו והדפיסו את <b>המספר הגדול ביותר</b> ב-<code>nums</code> בעזרת לולאה, בלי <code>max</code>.</p>`,
+ starter:r`nums = [4, 17, 9, 23, 8]
+# הדפיסו את הגדול ביותר`,
+ check:r`
+assert 'max(' not in _code and 'sorted(' not in _code and '.sort(' not in _code, 'התרגיל הוא בלי max ובלי מיון. השתמשו בלולאה'
+for v in ([4, 17, 9, 23, 8], [5], [-3, -8, -1], [1, 2, 3, 3], [9, 2, 1]):
+    CASE(max(v), nums=v)
+`,
+ hints:[`התחילו עם <code>biggest = nums[0]</code>, ובכל סיבוב, אם האיבר הנוכחי גדול יותר, עדכנו.`],
+ solution:r`nums = [4, 17, 9, 23, 8]
+biggest = nums[0]
+for n in nums:
+    if n > biggest:
+        biggest = n
+print(biggest)`},
+{t:'code', title:'כמה פירות בסל של אדם?', prompt:`<p>אדם קנה מוצרים (באותיות קטנות או גדולות, ללא חשיבות). ברשימת <code>fruits</code> כל הפירות של הסופר. הדפיסו <b>כמה מהמוצרים של אדם הם פירות</b>.</p>`,
+ starter:r`fruits = ["Apple", "Banana", "Grapes", "Orange", "Strawberries", "Watermelon", "Kiwi", "Pineapple", "Peaches", "Blueberries", "Mango", "Papaya"]
+adam = ["apple", "mango", "banana", "kiwi", "bread"]
+# הדפיסו את מספר הפירות בסל של אדם`,
+ check:r`
+fr = ["Apple", "Banana", "Grapes", "Orange", "Strawberries", "Watermelon", "Kiwi", "Pineapple", "Peaches", "Blueberries", "Mango", "Papaya"]
+low = [f.lower() for f in fr]
+def want(basket):
+    return sum(1 for item in basket if item.lower() in low)
+for b in (["apple", "mango", "banana", "kiwi", "bread"], ["BREAD", "Milk"], ["APPLE", "Kiwi", "papaya", "grapes"], []):
+    CASE(want(b), adam=b)
+`,
+ hints:[`צרו רשימה חדשה של הפירות באותיות קטנות (<code>lower_fruits</code>) ואז עברו על הסל של אדם.`,`<code>if item.lower() in lower_fruits:</code>`],
+ solution:r`fruits = ["Apple", "Banana", "Grapes", "Orange", "Strawberries", "Watermelon", "Kiwi", "Pineapple", "Peaches", "Blueberries", "Mango", "Papaya"]
+adam = ["apple", "mango", "banana", "kiwi", "bread"]
+lower_fruits = []
+for f in fruits:
+    lower_fruits.append(f.lower())
+count = 0
+for item in adam:
+    if item.lower() in lower_fruits:
+        count = count + 1
+print(count)`}
+]},
+
+/* ---------------- מילונים ---------------- */
+{key:'dicts', name:'מילונים', steps:[
+{t:'slide', title:'מילונים', html:`
+<p>מילון שומר <b>צמדים של מפתח וערך</b>. מחפשים לפי המפתח ומקבלים את הערך, בדיוק כמו מילון רגיל.</p>
+${py`shortcuts = {"Copy": "Ctrl + C", "Paste": "Ctrl + V"}
+print(shortcuts["Copy"])          # Ctrl + C
+shortcuts["Undo"] = "Ctrl + Z"    # הוספת צמד חדש
+shortcuts["Paste"] = "Shift + Insert"   # מפתח קיים: מעדכנים את הערך
+print("Cut" in shortcuts)         # False  (in בודק מפתחות)
+del shortcuts["Undo"]             # מחיקה (גם pop("Undo") עובד)
+print(shortcuts["Cut"])           # KeyError: מפתח שלא קיים`}
+<table class="t"><thead><tr><th>ביטוי</th><th>מה מקבלים</th></tr></thead><tbody>
+<tr><td><code>d.keys()</code></td><td>כל המפתחות</td></tr>
+<tr><td><code>d.values()</code></td><td>כל הערכים</td></tr>
+<tr><td><code>d.items()</code></td><td>כל הצמדים (מפתח, ערך)</td></tr>
+</tbody></table>
+${py`for key in d:                 # עובר על המפתחות
+    print(key)
+for key, value in d.items():  # עובר על מפתחות וערכים יחד
+    print(key, value)`}
+<div class="callout def"><span class="ct">כללים</span><ul><li>מפתח חייב להיות מטיפוס בלתי ניתן לשינוי (מחרוזת, מספר...). רשימה לא יכולה להיות מפתח.</li><li>הסדר של הצמדים לא משפיע על השוואה בין מילונים.</li></ul></div>`},
+{t:'quiz', q:`מה יודפס?`, code:r`d = {"a": 1, "b": 2}
+d["c"] = 3
+d["a"] = 10
+print(len(d), d["a"])`, opts:[`3 1`,`4 10`,`3 10`,`2 10`], a:2, mono:true,
+ why:`<code>d["c"] = 3</code> מוסיפה צמד חדש (3 צמדים), ו-<code>d["a"] = 10</code> מעדכנת מפתח קיים ולא מוסיפה עוד אחד.`},
+{t:'quiz', q:`מה יודפס?`, code:r`dict1 = {"key1": 1, "key2": 2}
+dict2 = {"key2": 2, "key1": 1}
+print(dict1 == dict2)`, opts:[`True`,`False`,`שגיאה`,`None`], a:0, mono:true,
+ why:`מילונים שווים אם יש להם אותם צמדים, <b>בלי קשר לסדר</b> הכתיבה. (בניגוד לרשימות, שם הסדר חשוב.)`},
+{t:'quiz', q:`מה יודפס?`, code:r`d = {"Copy": "Ctrl + C", "Paste": "Ctrl + V"}
+for x in d:
+    print(x)`, opts:[`Copy ואחריו Paste`,`Ctrl + C ואחריו Ctrl + V`,`שגיאה`,`('Copy', 'Ctrl + C') ואחריו ('Paste', 'Ctrl + V')`], a:0, mono:false,
+ why:`לולאת <code>for</code> על מילון עוברת על <b>המפתחות</b>. כדי לקבל גם ערכים משתמשים ב-<code>d.items()</code>.`},
+{t:'quiz', q:`איזו שורה תגרום לשגיאה?`, opts:[`d["x"] = 1`,`d[5] = 1`,`d[[1, 2]] = 1`,`d[True] = 1`], a:2, mono:true,
+ why:`רשימה היא ניתנת לשינוי, ולכן אי אפשר להשתמש בה כמפתח (<code>TypeError</code>). מחרוזת, מספר ו-<code>True</code> הם בסדר.`},
+{t:'quiz', q:`איך נמנעים מ-<code>KeyError</code> כשלא בטוחים שהמפתח קיים?`, opts:[`<code>d[key] = None</code> לפני הגישה`,`<code>if key in d:</code> לפני הגישה`,`<code>d.keys[key]</code>`,`<code>try</code> ו-<code>except</code> בלבד, אין דרך אחרת`], a:1, mono:false,
+ why:`<code>key in d</code> בודק אם המפתח קיים ומחזיר True / False, ואז ניגשים רק אם הוא קיים. (אפשרות א' תיצור מפתח חדש במקום לבדוק.)`},
+{t:'code', title:'קיצורי מקלדת', prompt:`<p>בצעו על המילון:</p><div class="tasks"><ol><li>עדכנו את <code>"Paste"</code> ל-<code>"Shift + Insert"</code></li><li>הוסיפו <code>"Save"</code> עם הערך <code>"Ctrl + S"</code></li><li>מחקו את <code>"Cut"</code></li></ol></div>`,
+ starter:r`shortcuts = {"Copy": "Ctrl + C", "Paste": "Ctrl + V", "Undo": "Ctrl + Z", "Cut": "Ctrl + X"}
+# בצעו את שלוש הפעולות
+print(shortcuts)`,
+ check:r`
+E(shortcuts, {"Copy": "Ctrl + C", "Paste": "Shift + Insert", "Undo": "Ctrl + Z", "Save": "Ctrl + S"}, 'המילון shortcuts')
+`,
+ hints:[`עדכון והוספה נראים אותו דבר: <code>d[key] = value</code>. למחיקה: <code>del d[key]</code> או <code>d.pop(key)</code>.`],
+ solution:r`shortcuts = {"Copy": "Ctrl + C", "Paste": "Ctrl + V", "Undo": "Ctrl + Z", "Cut": "Ctrl + X"}
+shortcuts["Paste"] = "Shift + Insert"
+shortcuts["Save"] = "Ctrl + S"
+del shortcuts["Cut"]
+print(shortcuts)`},
+{t:'code', title:'הדפסת צמדים', prompt:`<p>הדפיסו כל צמד בשורה נפרדת בפורמט <code>Copy -&gt; Ctrl + C</code>, בעזרת <code>items()</code>.</p>`,
+ starter:r`shortcuts = {"Copy": "Ctrl + C", "Paste": "Ctrl + V", "Undo": "Ctrl + Z"}
+# הדפיסו כל צמד`,
+ check:r`
+CASE(["Copy -> Ctrl + C", "Paste -> Ctrl + V", "Undo -> Ctrl + Z"], shortcuts={"Copy": "Ctrl + C", "Paste": "Ctrl + V", "Undo": "Ctrl + Z"})
+CASE(["Open -> Ctrl + O", "Print -> Ctrl + P"], shortcuts={"Open": "Ctrl + O", "Print": "Ctrl + P"})
+`,
+ hints:[`<code>for key, value in shortcuts.items():</code>`],
+ solution:r`shortcuts = {"Copy": "Ctrl + C", "Paste": "Ctrl + V", "Undo": "Ctrl + Z"}
+for key, value in shortcuts.items():
+    print(f"{key} -> {value}")`},
+{t:'code', title:'בונים מילון משתי רשימות', prompt:`<p>בנו את המילון <code>meals</code> שבו המפתחות הם הערכים ברשימה <code>keys</code> והערכים שלו הם הערכים ברשימה <code>values</code> (לפי המיקום). השתמשו בלולאה ובאינדקסים, בלי <code>zip</code>.</p>`,
+ starter:r`keys = ["Breakfast", "Lunch", "Dinner"]
+values = ["salad", "Schawarma", "Hamburger"]
+meals = {}
+# מלאו את המילון בעזרת לולאה
+print(meals)`,
+ check:r`
+assert 'zip' not in _code and 'dict(' not in _code, 'בנו את המילון בעזרת לולאה, בלי zip ובלי dict()'
+E(meals, {"Breakfast": "salad", "Lunch": "Schawarma", "Dinner": "Hamburger"}, 'המילון meals')
+CASE(str({'a': 1, 'b': 2}), keys=['a', 'b'], values=[1, 2])
+`,
+ hints:[`<code>for i in range(len(keys)):</code> ובתוכה <code>meals[keys[i]] = values[i]</code>`],
+ solution:r`keys = ["Breakfast", "Lunch", "Dinner"]
+values = ["salad", "Schawarma", "Hamburger"]
+meals = {}
+for i in range(len(keys)):
+    meals[keys[i]] = values[i]
+print(meals)`},
+{t:'code', title:'ציון לפי שם', prompt:`<p>אם <code>name</code> קיים במילון, הדפיסו <code>The grade of guy is: 98</code> (עם השם והציון שלו). אחרת הדפיסו <code>No such student</code>.</p>`,
+ starter:r`grades = {"guy": 98, "daniel": 100, "liad": 99}
+name = "guy"
+# בדקו אם השם קיים והדפיסו`,
+ check:r`
+G = {"guy": 98, "daniel": 100, "liad": 99}
+def want(n):
+    return f"The grade of {n} is: {G[n]}" if n in G else "No such student"
+for v in ("guy", "liad", "dana", "daniel", "Guy"):
+    CASE(want(v), name=v)
+`,
+ hints:[`<code>if name in grades:</code> ובתוכו <code>grades[name]</code>.`],
+ solution:r`grades = {"guy": 98, "daniel": 100, "liad": 99}
+name = "guy"
+if name in grades:
+    print(f"The grade of {name} is: {grades[name]}")
+else:
+    print("No such student")`},
+{t:'code', title:'אתגר: ספירת אותיות', challenge:true, prompt:`<p>בנו מילון <code>counts</code> שבו כל אות במילה היא מפתח והערך הוא כמה פעמים היא מופיעה, והדפיסו אותו. למשל עבור <code>"hello"</code>: <code>{'h': 1, 'e': 1, 'l': 2, 'o': 1}</code>. בלי <code>.count()</code>.</p>`,
+ starter:r`word = "hello"
+counts = {}
+# מלאו את המילון והדפיסו אותו`,
+ check:r`
+assert '.count(' not in _code, 'בלי המתודה count. בנו את הספירה בעצמכם בעזרת לולאה ו-in'
+for v in ("hello", "banana", "aab", "x"):
+    CASE(str({c: v.count(c) for c in v}), word=v)
+`,
+ hints:[`לכל אות: אם היא כבר מפתח במילון, מגדילים את הערך ב-1. אחרת יוצרים אותה עם הערך 1.`],
+ solution:r`word = "hello"
+counts = {}
+for ch in word:
+    if ch in counts:
+        counts[ch] = counts[ch] + 1
+    else:
+        counts[ch] = 1
+print(counts)`}
+]},
+
+/* ---------------- רשימה בתוך רשימה ---------------- */
+{key:'nested', name:'רשימה בתוך רשימה', star:true, steps:[
+{t:'slide', title:'★ רשימה בתוך רשימה', demo:'grid', html:`
+<p>איבר ברשימה יכול להיות <b>רשימה בעצמו</b>. ככה מייצגים <b>טבלה</b>: כל רשימה פנימית היא שורה.</p>
+${py`movies = [["Titanic", 2.187, 2007],
+          ["Avatar", 2.788, 2009],
+          ["Avengers: Endgame", 2.797, 2019]]
+
+print(movies[1])       # ['Avatar', 2.788, 2009]   (שורה שלמה)
+print(movies[1][2])    # 2009                      (שורה 1, עמודה 2)`}
+<p><b>שתי פניות:</b> הסוגריים הראשונים בוחרים <b>שורה</b>, והשניים בוחרים <b>איבר בתוך השורה</b>. נסו בעצמכם בטבלה:</p>`},
+{t:'slide', title:'★ מקוננת או משורשרת?', html:`
+<p>שימו לב להבדל בין שתי הדרכים לשלב רשימות:</p>
+${py`a = [1, 2]
+b = [3, 4]
+print([a, b])     # [[1, 2], [3, 4]]   רשימה מקוננת: 2 איברים
+print(a + b)      # [1, 2, 3, 4]       שרשור: רשימה שטוחה, 4 איברים`}
+<div class="callout def"><span class="ct">עוד שלושה דברים חשובים</span><ul>
+<li>חיתוך של רשימה מקוננת מחזיר <b>רשימה של רשימות</b>: <code>movies[0:2]</code>.</li>
+<li><code>len(movies)</code> הוא מספר השורות. <code>len(movies[0])</code> הוא מספר האיברים בשורה הראשונה.</li>
+<li>אפשר לשנות איבר בפנים: <code>movies[0][1] = 3</code>, או להוסיף לשורה: <code>movies[0].append("PG")</code>.</li>
+</ul></div>`},
+{t:'quiz', q:`נתונה הרשימה. מה יודפס?`, code:r`my_list = [["Nurit", 12], ["Liat", 17], ["Smadar", 15], ["Dorit", 16]]
+print(my_list[1:3])`, opts:[`['Liat', 'Smadar']`,`[['Liat', 17], ['Smadar', 15]]`,`[['Nurit', 12], ['Liat', 17], ['Smadar', 15]]`,`['Liat', 17, 'Smadar', 15]`], a:1, mono:true,
+ why:`חיתוך מחזיר רשימה של האיברים באינדקסים 1 ו-2, וכל איבר כאן הוא רשימה של שם וגיל.`},
+{t:'quiz', q:`איזו פקודה תחזיר את <b>הגיל של ליאת</b>?`, code:r`my_list = [["Nurit", 12], ["Liat", 17], ["Smadar", 15], ["Dorit", 16]]`, opts:[`my_list[1]`,`my_list[2][1]`,`my_list[1][1]`,`my_list[1][2]`], a:2, mono:true,
+ why:`ליאת היא השורה באינדקס 1, והגיל הוא האיבר באינדקס 1 בתוך השורה: <code>my_list[1][1]</code>. אפשרות א' מחזירה את כל השורה.`},
+{t:'quiz', q:`מה יודפס?`, code:r`list1 = [1, 2, 3, 4]
+list2 = [5, 6, 7]
+list4 = [list1 + list2]
+print(list4[0][3], len(list4))`, opts:[`4 1`,`5 1`,`4 7`,`שגיאה`], a:0, mono:true,
+ why:`<code>list1 + list2</code> היא רשימה אחת של 7 איברים, והיא עטופה בסוגריים מרובעים ולכן <code>list4</code> מכילה איבר אחד בלבד. <code>list4[0][3]</code> הוא האיבר באינדקס 3 ברשימה הפנימית: 4.`},
+{t:'quiz', q:`מה יודפס?`, code:r`second_list = [[[1, 2], [3, 4]], [[5, 6], [7, 8]]]
+print(second_list[1][0][1])`, opts:[`2`,`6`,`5`,`[5, 6]`], a:1, mono:true,
+ why:`<code>[1]</code> בוחר את הרשימה השנייה, <code>[0]</code> בתוכה את <code>[5, 6]</code>, ו-<code>[1]</code> בוחר את האיבר השני: 6.`},
+{t:'quiz', q:`מה יודפס?`, code:r`list1 = [1, 2, 3, 4]
+list2 = [5, 6, 7]
+print(len(list2 * list1[1]))`, opts:[`3`,`6`,`7`,`שגיאה`], a:1, mono:true,
+ why:`<code>list1[1]</code> הוא 2, ו-<code>list2 * 2</code> חוזרת על הרשימה פעמיים: 6 איברים.`},
+{t:'quiz', q:`איזה ביטוי יגרום ל-<code>IndexError</code>?`, code:r`my_list = [["Nurit", 12], ["Liat", 17], ["Smadar", 15], ["Dorit", 16]]`, opts:[`my_list[3][1]`,`my_list[-1][0]`,`my_list[1][2]`,`my_list[0][-1]`], a:2, mono:true,
+ why:`כל שורה מכילה שני איברים בלבד (אינדקסים 0 ו-1), ולכן <code>my_list[1][2]</code> חורג מהטווח.`},
+{t:'code', title:'שמות ומקצועות', prompt:`<p>גשו לערכים <b>דרך אינדקסים</b> (לא בהקלדה ישירה של הטקסט) והדפיסו, בשלוש שורות:</p><div class="tasks"><ol><li>השם המלא של אמילי (<code>Emily Pertez</code>)</li><li>המקצוע האהוב של רון</li><li>שם המשפחה של התלמיד האחרון, בעזרת אינדקס <b>שלילי</b></li></ol></div>`,
+ starter:r`students = [
+    ["Dana", "Cohen", "Math"],
+    ["Alex", "Goreliik", "History"],
+    ["Emily", "Pertez", "English"],
+    ["Ron", "Weasley", "Science"],
+    ["Ariel", "Kogan", "Art"],
+]
+# הדפיסו את שלוש השורות`,
+ check:r`
+EL('Emily Pertez', 'Science', 'Kogan')
+assert _code.count('Science') == 1 and _code.count('Kogan') == 1 and 'Emily Pertez' not in _code, 'גשו לערכים דרך אינדקסים ולא בהקלדה ישירה של הטקסט'
+assert '[-1]' in _code, 'השתמשו באינדקס שלילי בסעיף 3'
+`,
+ hints:[`אמילי היא שורה 2, והשם הפרטי באינדקס 0 והמשפחה באינדקס 1: <code>students[2][0]</code>.`],
+ solution:r`students = [
+    ["Dana", "Cohen", "Math"],
+    ["Alex", "Goreliik", "History"],
+    ["Emily", "Pertez", "English"],
+    ["Ron", "Weasley", "Science"],
+    ["Ariel", "Kogan", "Art"],
+]
+print(students[2][0], students[2][1])
+print(students[3][2])
+print(students[-1][1])`},
+{t:'code', title:'הוספת גיל', prompt:`<p>בעזרת <code>append</code> הוסיפו את הגיל <code>17</code> לסוף הרשימה הפנימית של <b>אלכס</b> (שורה 1) ושל <b>רון</b> (שורה 3). שאר השורות נשארות כפי שהן.</p>`,
+ starter:r`students = [
+    ["Dana", "Cohen", "Math"],
+    ["Alex", "Goreliik", "History"],
+    ["Emily", "Pertez", "English"],
+    ["Ron", "Weasley", "Science"],
+    ["Ariel", "Kogan", "Art"],
+]
+# הוסיפו את הגיל 17 לאלכס ולרון
+print(students)`,
+ check:r`
+E(students[1], ['Alex', 'Goreliik', 'History', 17], 'השורה של אלכס')
+E(students[3], ['Ron', 'Weasley', 'Science', 17], 'השורה של רון')
+assert all(len(s) == 3 for i, s in enumerate(students) if i not in (1, 3)), 'שאר התלמידים לא אמורים להשתנות'
+`,
+ hints:[`<code>students[1].append(17)</code>. קודם בוחרים את השורה, ואז מפעילים עליה את המתודה.`],
+ solution:r`students = [
+    ["Dana", "Cohen", "Math"],
+    ["Alex", "Goreliik", "History"],
+    ["Emily", "Pertez", "English"],
+    ["Ron", "Weasley", "Science"],
+    ["Ariel", "Kogan", "Art"],
+]
+students[1].append(17)
+students[3].append(17)
+print(students)`},
+{t:'code', title:'שמות מלאים בלולאה', prompt:`<p>עברו על הרשימה בעזרת <code>for</code> והדפיסו את השם המלא של כל תלמיד בשורה נפרדת (שם פרטי ואחריו שם משפחה).</p>`,
+ starter:r`students = [
+    ["Dana", "Cohen", "Math"],
+    ["Alex", "Goreliik", "History"],
+    ["Emily", "Pertez", "English"],
+    ["Ron", "Weasley", "Science"],
+    ["Ariel", "Kogan", "Art"],
+]
+# הדפיסו 5 שורות`,
+ check:r`
+assert 'for ' in _code, 'התרגיל דורש לולאה'
+EL('Dana Cohen', 'Alex Goreliik', 'Emily Pertez', 'Ron Weasley', 'Ariel Kogan')
+`,
+ hints:[`<code>for student in students:</code> ובכל סיבוב <code>student</code> הוא רשימה של שלושה איברים.`],
+ solution:r`students = [
+    ["Dana", "Cohen", "Math"],
+    ["Alex", "Goreliik", "History"],
+    ["Emily", "Pertez", "English"],
+    ["Ron", "Weasley", "Science"],
+    ["Ariel", "Kogan", "Art"],
+]
+for student in students:
+    print(student[0], student[1])`},
+{t:'code', title:'אינדקסים שליליים', prompt:`<p>לכל שורה ב-<code>cities</code> (יבשת, מדינה, עיר) הדפיסו את שלושת הפרטים <b>מהסוף להתחלה</b>, כל פרט בשורה, בעזרת אינדקסים שליליים.</p>`,
+ starter:r`cities = [["Europe", "France", "Paris"], ["Asia", "China", "Beijing"]]
+# הדפיסו: Paris, France, Europe, ואז Beijing, China, Asia`,
+ check:r`
+assert '[-' in _code, 'השתמשו באינדקסים שליליים'
+CASE(["Paris", "France", "Europe", "Beijing", "China", "Asia"])
+CASE(["C", "B", "A", "F", "E", "D", "I", "H", "G"], cities=[["A", "B", "C"], ["D", "E", "F"], ["G", "H", "I"]])
+`,
+ hints:[`בתוך הלולאה על השורות: <code>print(row[-1])</code>, ואחריו <code>row[-2]</code> ו-<code>row[-3]</code>.`],
+ solution:r`cities = [["Europe", "France", "Paris"], ["Asia", "China", "Beijing"]]
+for row in cities:
+    print(row[-1])
+    print(row[-2])
+    print(row[-3])`},
+{t:'code', title:'סכום ציונים לכל תלמיד', prompt:`<p>בכל שורה: שם ואחריו שלושה ציונים. הדפיסו לכל תלמיד את שמו ואת <b>סכום הציונים</b> שלו, בפורמט <code>Dana: 275</code>.</p>`,
+ starter:r`table = [["Dana", 90, 85, 100], ["Alex", 70, 95, 80], ["Emily", 88, 92, 96]]
+# הדפיסו שורה לכל תלמיד`,
+ check:r`
+def want(t):
+    return [f"{row[0]}: {sum(row[1:])}" for row in t]
+T1 = [["Dana", 90, 85, 100], ["Alex", 70, 95, 80], ["Emily", 88, 92, 96]]
+T2 = [["Noa", 100, 100, 100], ["Itay", 0, 5, 10]]
+CASE(want(T1), table=T1)
+CASE(want(T2), table=T2)
+`,
+ hints:[`בתוך הלולאה: <code>total = row[1] + row[2] + row[3]</code>, או לולאה פנימית על <code>row[1:]</code>.`],
+ solution:r`table = [["Dana", 90, 85, 100], ["Alex", 70, 95, 80], ["Emily", 88, 92, 96]]
+for row in table:
+    total = row[1] + row[2] + row[3]
+    print(f"{row[0]}: {total}")`},
+{t:'code', title:'מי הכי טוב?', prompt:`<p>הדפיסו את <b>שם התלמיד</b> שסכום הציונים שלו הגבוה ביותר (בלי <code>max</code>).</p>`,
+ starter:r`table = [["Dana", 90, 85, 100], ["Alex", 70, 95, 80], ["Emily", 88, 92, 96]]
+# הדפיסו את שם התלמיד עם הסכום הגבוה ביותר`,
+ check:r`
+assert 'max(' not in _code, 'התרגיל הוא בלי max'
+def want(t):
+    return max(t, key=lambda row: sum(row[1:]))[0]
+for T in ([["Dana", 90, 85, 100], ["Alex", 70, 95, 80], ["Emily", 88, 92, 96]], [["A", 1, 2, 3], ["B", 9, 9, 9]], [["Solo", 50, 50, 50]]):
+    CASE(want(T), table=T)
+`,
+ hints:[`שמרו שני משתנים: <code>best_name</code> ו-<code>best_total</code>, ועדכנו אותם כשמוצאים סכום גבוה יותר.`],
+ solution:r`table = [["Dana", 90, 85, 100], ["Alex", 70, 95, 80], ["Emily", 88, 92, 96]]
+best_name = table[0][0]
+best_total = table[0][1] + table[0][2] + table[0][3]
+for row in table:
+    total = row[1] + row[2] + row[3]
+    if total > best_total:
+        best_total = total
+        best_name = row[0]
+print(best_name)`}
+]},
+
+/* ---------------- לולאות מקוננות ---------------- */
+{key:'nloops', name:'לולאות מקוננות', star:true, steps:[
+{t:'slide', title:'★ לולאה בתוך לולאה', demo:'nested', html:`
+<p><b>קינון</b> הוא פעולה שמתבצעת בתוך פעולה אחרת. כשיש לולאה בתוך לולאה:</p>
+<ul>
+<li>הלולאה <b>החיצונית</b> מתקדמת צעד אחד.</li>
+<li>בכל צעד כזה הלולאה <b>הפנימית</b> רצה <b>מההתחלה ועד הסוף</b>.</li>
+<li>רק כשהפנימית מסיימת, החיצונית עוברת לצעד הבא.</li>
+</ul>
+<p>נסו את המדמה: לחצו על "צעד הבא" וצפו בסדר שבו הערכים נוצרים.</p>`},
+{t:'slide', title:'★ הדפסת צורות', html:`
+<p>כדי להדפיס צורה (משולש, מלבן, לוח) משתמשים בדרך כלל כך:</p>
+<ul><li>הלולאה <b>החיצונית</b> אחראית על <b>השורות</b></li><li>הלולאה <b>הפנימית</b> אחראית על <b>מה שמודפס בתוך שורה</b></li><li>ובסוף כל שורה יורדים שורה עם <code>print()</code> (בלי ארגומנטים)</li></ul>
+${py`for i in range(1, 4):          # שורות
+    for j in range(i):         # כוכביות בשורה i
+        print('*', end='')     # end='' = לא יורדים שורה
+    print()                    # יורדים שורה (שייך לחיצונית!)`}
+<pre class="out" dir="ltr">*
+**
+***</pre>
+<div class="callout warn"><span class="ct">ההזחה קובעת הכול</span><p>אם נזיז את <code>print()</code> פנימה (תחת הלולאה הפנימית), כל כוכבית תודפס בשורה משלה. ההזחה היא זו שקובעת לאיזו לולאה הפקודה שייכת.</p></div>
+<h3>תבנית שימושית: מאפסים משתנה בתוך החיצונית</h3>
+${py`for j in range(3):          # לכל עמודה
+    col_sum = 0               # מאפסים כאן, לפני הפנימית
+    for i in range(3):        # לכל שורה
+        col_sum += matrix[i][j]
+    print(col_sum)`}`},
+{t:'quiz', q:`כמה פעמים תתבצע ההדפסה?`, code:r`for i in range(3):
+    for j in range(4):
+        print("*")`, opts:[`7`,`12`,`4`,`3`], a:1, mono:true,
+ why:`הפנימית רצה 4 פעמים <b>בכל אחד</b> מ-3 הסיבובים של החיצונית: 3 × 4 = 12.`},
+{t:'quiz', q:`מה הפלט של הקוד?`, code:r`for i in range(1, 4):
+    for j in range(i):
+        print('*', end='')
+    print()`, opts:[`***\n***\n***`,`*\n**\n***`,`***\n**\n*`,`******`], a:1, mono:true,
+ why:`בסיבוב i שווה 1 מודפסת כוכבית אחת, אחר כך 2, ואז 3, ובסוף כל סיבוב יורדים שורה.`},
+{t:'quiz', q:`מה יהיה הפלט אם נזיז את <code>print()</code> פנימה, כך?`, code:r`for i in range(1, 4):
+    for j in range(i):
+        print('*', end='')
+        print()`, opts:[`אותו פלט כמו קודם: משולש`,`6 שורות, בכל אחת כוכבית אחת`,`3 שורות של כוכבית אחת`,`שורה אחת של 6 כוכביות`], a:1, mono:false,
+ why:`עכשיו <code>print()</code> ירידת השורה מתבצעת אחרי <b>כל</b> כוכבית. סך הכול 1 + 2 + 3 = 6 כוכביות, כל אחת בשורה משלה.`},
+{t:'quiz', q:`מה יודפס?`, code:r`total = 0
+for i in [4, 5]:
+    for j in range(i + 1):
+        total += j
+print(total)`, opts:[`10`,`15`,`25`,`9`], a:2, mono:true,
+ why:`כש-i הוא 4: j עובר 0 עד 4 והסכום 10. כש-i הוא 5: j עובר 0 עד 5 והסכום 15. ביחד 25.`},
+{t:'quiz', q:`מה יודפס?`, code:r`for i in range(1, 4):
+    for j in range(1, 4):
+        print(i * j, end=" ")`, opts:[`1 2 3 2 4 6 3 6 9 `,`1 4 9 `,`1 2 3 4 5 6 7 8 9 `,`1 1 1 2 2 2 3 3 3 `], a:0, mono:true,
+ why:`בלי ירידת שורה הכול באותה שורה. עבור i=1: 1 2 3. עבור i=2: 2 4 6. עבור i=3: 3 6 9.`},
+{t:'quiz', q:`כמה פעמים ירוץ הבלוק של הלולאה הפנימית בסך הכול?`, code:r`for i in range(5):
+    for j in range(i):
+        pass`, opts:[`25`,`10`,`15`,`5`], a:1, mono:true,
+ why:`הפנימית רצה <code>i</code> פעמים: 0 + 1 + 2 + 3 + 4 = 10. כשהטווח של הפנימית תלוי ב-<code>i</code>, אי אפשר פשוט להכפיל.`},
+{t:'quiz', q:`רוצים לסכום כל <b>עמודה</b> של מטריצה (<code>j</code> = מספר העמודה, <code>i</code> = מספר השורה). איפה צריך לכתוב <code>col_sum = 0</code>?`, code:r`for j in range(3):
+    # ??? א
+    for i in range(3):
+        # ??? ב
+        col_sum += matrix[i][j]
+    # ??? ג
+    print(col_sum)`, opts:[`לפני הלולאה החיצונית (לפני שורה 1)`,`במקום א: בתוך החיצונית, לפני הפנימית`,`במקום ב: בתוך הפנימית`,`במקום ג: לפני ההדפסה`], a:1, mono:false,
+ why:`צריך לאפס פעם אחת <b>בכל עמודה חדשה</b>: אחרי שסיימנו עמודה וקודם שמתחילים הבאה. לפני כל הלולאות הסכום היה מצטבר בין עמודות, ובתוך הפנימית הוא היה מתאפס בכל איבר. במקום ג האיפוס היה מוחק את מה שחישבנו לפני ההדפסה.`},
+{t:'quiz', q:`מה יחשב הקוד הזה על המטריצה <code>[[1, 2, 3], [4, 5, 6], [7, 8, 9]]</code>?`, code:r`for j in range(3):
+    s = 0
+    for i in range(3):
+        s += matrix[j][i]
+    print(s)`, opts:[`סכום של כל עמודה: 12, 15, 18`,`סכום של כל שורה: 6, 15, 24`,`את האיבר הראשון בכל שורה`,`שגיאה`], a:1, mono:false,
+ why:`<code>matrix[j][i]</code> קובע שורה לפי <code>j</code> (החיצוני) ועובר על איברי השורה לפי <code>i</code>. זה סכום שורות. סכום עמודות הוא <code>matrix[i][j]</code>.`},
+{t:'code', title:'משולש', prompt:`<p>חימום: הדפיסו משולש של <b>6 שורות</b> (בשורה הראשונה כוכבית אחת ובאחרונה שש). השתמשו בשתי לולאות מקוננות.</p>`,
+ starter:r`# הדפיסו:
+# *
+# **
+# ***
+# ****
+# *****
+# ******
+`,
+ check:r`
+assert _code.count('for ') >= 2, 'נסו להשתמש בשתי לולאות מקוננות (אחת בתוך השנייה)'
+EL(*['*' * i for i in range(1, 7)])
+`,
+ hints:[`החיצונית: <code>for i in range(1, 7):</code>. הפנימית: <code>for j in range(i):</code> עם <code>print('*', end='')</code>. ואחריה <code>print()</code> ברמת ההזחה של הפנימית (לא בתוכה).`],
+ solution:r`for i in range(1, 7):
+    for j in range(i):
+        print('*', end='')
+    print()`},
+{t:'code', title:'משולש בגודל משתנה', prompt:`<p>הדפיסו משולש בן <code>n</code> שורות (שורה <code>k</code> מכילה <code>k</code> כוכביות).</p>`,
+ starter:r`n = 5
+# הדפיסו משולש בן n שורות`,
+ check:r`
+assert _code.count('for ') >= 2, 'נסו להשתמש בשתי לולאות מקוננות'
+for v in (5, 1, 7):
+    CASE(['*' * i for i in range(1, v + 1)], n=v)
+`,
+ hints:[`<code>for i in range(1, n + 1):</code> (הסוף לא כלול, לכן <code>n + 1</code>).`],
+ solution:r`n = 5
+for i in range(1, n + 1):
+    for j in range(i):
+        print('*', end='')
+    print()`},
+{t:'code', title:'משולש הפוך', prompt:`<p>הדפיסו משולש <b>הפוך</b> בן <code>n</code> שורות: השורה הראשונה עם <code>n</code> כוכביות, ובכל שורה אחת פחות.</p>`,
+ starter:r`n = 5
+# הדפיסו משולש הפוך`,
+ check:r`
+assert _code.count('for ') >= 2, 'נסו להשתמש בשתי לולאות מקוננות'
+for v in (5, 3, 6):
+    CASE(['*' * i for i in range(v, 0, -1)], n=v)
+`,
+ hints:[`אפשר להפוך את החיצונית: <code>range(n, 0, -1)</code>. או לקבוע את הפנימית לפי <code>n - i</code>.`],
+ solution:r`n = 5
+for i in range(n, 0, -1):
+    for j in range(i):
+        print('*', end='')
+    print()`},
+{t:'code', title:'מלבן', prompt:`<p>הדפיסו מלבן של <code>#</code> עם <code>rows</code> שורות ו-<code>cols</code> תווים בכל שורה.</p>`,
+ starter:r`rows = 3
+cols = 5
+# הדפיסו מלבן`,
+ check:r`
+assert _code.count('for ') >= 2, 'נסו להשתמש בשתי לולאות מקוננות'
+for a, b in ((3, 5), (1, 1), (4, 2)):
+    CASE(['#' * b] * a, rows=a, cols=b)
+`,
+ hints:[`החיצונית רצה <code>rows</code> פעמים, והפנימית <code>cols</code> פעמים.`],
+ solution:r`rows = 3
+cols = 5
+for i in range(rows):
+    for j in range(cols):
+        print('#', end='')
+    print()`},
+{t:'code', title:'משולש מספרים', prompt:`<p>הדפיסו משולש שבו שורה <code>k</code> מכילה את המספרים <code>1</code> עד <code>k</code> עם רווח ביניהם. עבור <code>n = 4</code>:</p><pre class="out" dir="ltr">1
+1 2
+1 2 3
+1 2 3 4</pre>`,
+ starter:r`n = 4
+# הדפיסו משולש מספרים`,
+ check:r`
+for v in (4, 1, 6):
+    CASE([' '.join(str(j) for j in range(1, i + 1)) for i in range(1, v + 1)], n=v)
+`,
+ hints:[`בפנימית: <code>for j in range(1, i + 1):</code> עם <code>print(j, end=" ")</code>. רווח בסוף השורה לא מפריע.`],
+ solution:r`n = 4
+for i in range(1, n + 1):
+    for j in range(1, i + 1):
+        print(j, end=" ")
+    print()`},
+{t:'code', title:'לוח הכפל כרשימה', prompt:`<p>בנו את <code>board</code>: רשימה של <code>board_size</code> שורות, כשכל שורה היא רשימה של תוצאות הכפל. בשורה <code>i</code> (נספרת מ-1) האיבר <code>j</code> הוא <code>i * j</code>. בסוף הדפיסו את השורות, כל אחת בשורת פלט נפרדת. עבור 3:</p><pre class="out" dir="ltr">[1, 2, 3]
+[2, 4, 6]
+[3, 6, 9]</pre>`,
+ starter:r`board_size = 5
+board = []
+# לכל שורה: בנו רשימה, והוסיפו אותה ל-board
+# בסוף: הדפיסו כל שורה בנפרד`,
+ check:r`
+def want(s):
+    return [str([i * j for j in range(1, s + 1)]) for i in range(1, s + 1)]
+for v in (5, 3, 6, 1):
+    CASE(want(v), board_size=v)
+`,
+ hints:[`בתוך החיצונית: <code>row = []</code>, אחר כך לולאה פנימית שעושה <code>row.append(i * j)</code>, ובסוף <code>board.append(row)</code>.`,`אחרי שתי הלולאות: <code>for row in board: print(row)</code>`],
+ solution:r`board_size = 5
+board = []
+for i in range(1, board_size + 1):
+    row = []
+    for j in range(1, board_size + 1):
+        row.append(i * j)
+    board.append(row)
+for row in board:
+    print(row)`},
+{t:'code', title:'מצאו את הבאגים', prompt:`<p>הקוד אמור לסכום כל <b>עמודה</b> במטריצה ולהדפיס:</p><pre class="out" dir="ltr">Sum of Column 1: 12
+Sum of Column 2: 15
+Sum of Column 3: 18</pre><p>בקוד <b>שלוש תקלות</b>: אחת בתחביר ושתיים בלוגיקה. מצאו ותקנו.</p>`,
+ starter:r`matrix = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+mat_size = 3
+
+for j in range(mat_size):
+    col_sum = 0
+    for i in range(mat_size)
+        col_sum += matrix[i][j * 3] * 2
+    print(f"Sum of Column {j + 1}: {col_sum}")`,
+ check:r`
+EL('Sum of Column 1: 12', 'Sum of Column 2: 15', 'Sum of Column 3: 18')
+`,
+ hints:[`שגיאת התחביר: חסרים נקודתיים בסוף שורת ה-<code>for</code> הפנימית.`,`האינדקס <code>j * 3</code> חורג מהטווח, ובנוסף ההכפלה ב-2 משנה את הסכום. התאימו את השורה לכך שרוצים סכום רגיל של <code>matrix[i][j]</code>.`],
+ solution:r`matrix = [
+    [1, 2, 3],
+    [4, 5, 6],
+    [7, 8, 9]
+]
+mat_size = 3
+
+for j in range(mat_size):
+    col_sum = 0
+    for i in range(mat_size):
+        col_sum += matrix[i][j]
+    print(f"Sum of Column {j + 1}: {col_sum}")`},
+{t:'code', title:'סכום כל האיברים במטריצה', prompt:`<p>הדפיסו את <b>סכום כל האיברים</b> ב-<code>grid</code> בעזרת שתי לולאות (בלי <code>sum</code>). השורות לא חייבות להיות באורך זהה.</p>`,
+ starter:r`grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+# הדפיסו את סכום כל האיברים`,
+ check:r`
+assert 'sum(' not in _code, 'התרגיל הוא בלי sum'
+assert _code.count('for ') >= 2, 'השתמשו בשתי לולאות מקוננות'
+for gr in ([[1, 2, 3], [4, 5, 6], [7, 8, 9]], [[1], [2, 3], [4, 5, 6]], [[10]], [[0, 0], [5, -5]]):
+    CASE(sum(sum(row) for row in gr), grid=gr)
+`,
+ hints:[`<code>for row in grid:</code> ובתוכה <code>for x in row:</code> עם <code>total += x</code>.`],
+ solution:r`grid = [[1, 2, 3], [4, 5, 6], [7, 8, 9]]
+total = 0
+for row in grid:
+    for x in row:
+        total += x
+print(total)`},
+{t:'code', title:'הסרטים', prompt:`<p>עברו על <code>movies</code> בעזרת שתי לולאות: הדפיסו כל פרט בשורה נפרדת, ואחרי סיום כל רשימה פנימית הדפיסו קו של 20 מקפים (<code>-</code>).</p>`,
+ starter:r`movies = [["Titanic", "Avatar", "Avengers: Endgame"], [2.187, 2.788, 2.797], [2007, 2009, 2019]]
+# הדפיסו את הפרטים ואת הקווים המפרידים`,
+ check:r`
+assert _code.count('for ') >= 2, 'השתמשו בשתי לולאות מקוננות'
+w = []
+for row in movies:
+    for x in row:
+        w.append(x)
+    w.append('-' * 20)
+EL(*w)
+`,
+ hints:[`החיצונית על הרשימות הפנימיות, והפנימית על הפרטים. את הקו מדפיסים בחיצונית, אחרי הפנימית.`,`<code>print("-" * 20)</code>`],
+ solution:r`movies = [["Titanic", "Avatar", "Avengers: Endgame"], [2.187, 2.788, 2.797], [2007, 2009, 2019]]
+for details in movies:
+    for item in details:
+        print(item)
+    print("-" * 20)`},
+{t:'code', title:'כל הזוגות', prompt:`<p>הדפיסו את כל הזוגות <code>i j</code> כך ש-<code>0 &lt;= i &lt; j &lt; n</code>, כל זוג בשורה. עבור <code>n = 4</code>:</p><pre class="out" dir="ltr">0 1
+0 2
+0 3
+1 2
+1 3
+2 3</pre>`,
+ starter:r`n = 4
+# הדפיסו את כל הזוגות`,
+ check:r`
+assert _code.count('for ') >= 2, 'השתמשו בשתי לולאות מקוננות'
+for v in (4, 2, 5, 1):
+    CASE([f"{i} {j}" for i in range(v) for j in range(i + 1, v)], n=v)
+`,
+ hints:[`ההתחלה של הפנימית תלויה בחיצונית: <code>range(i + 1, n)</code>.`],
+ solution:r`n = 4
+for i in range(n):
+    for j in range(i + 1, n):
+        print(i, j)`},
+{t:'code', title:'אתגר: מספרים ראשוניים עד limit', challenge:true, prompt:`<p>מצאו את <b>כל המספרים הראשוניים</b> מ-2 עד <code>limit</code> (כולל), הוסיפו אותם לרשימה <code>primes</code> והדפיסו אותה. עבור 30: <code>[2, 3, 5, 7, 11, 13, 17, 19, 23, 29]</code></p>`,
+ starter:r`limit = 30
+primes = []
+# מצאו את כל הראשוניים עד limit
+print(primes)`,
+ check:r`
+def want(L):
+    out = []
+    for v in range(2, L + 1):
+        if all(v % d != 0 for d in range(2, v)):
+            out.append(v)
+    return str(out)
+assert _code.count('for ') >= 2, 'השתמשו בשתי לולאות מקוננות'
+for v in (30, 10, 2, 50, 1):
+    CASE(want(v), limit=v)
+`,
+ hints:[`החיצונית עוברת על המועמדים <code>2</code> עד <code>limit</code>. הפנימית בודקת מחלקים מ-2 עד <code>n - 1</code>.`,`בכל מועמד התחילו עם <code>is_prime = True</code>, ואם נמצא מחלק שנו ל-<code>False</code>. אחרי הפנימית, אם <code>is_prime</code> נשאר True, הוסיפו ל-<code>primes</code>.`],
+ solution:r`limit = 30
+primes = []
+for n in range(2, limit + 1):
+    is_prime = True
+    for d in range(2, n):
+        if n % d == 0:
+            is_prime = False
+    if is_prime:
+        primes.append(n)
+print(primes)`},
+{t:'code', title:'אתגר: פירמידה ממורכזת', challenge:true, prompt:`<p>הדפיסו פירמידה ממורכזת בת <code>n</code> שורות. בשורה <code>k</code> יש <code>n - k</code> רווחים ואחריהם <code>2k - 1</code> כוכביות. עבור <code>n = 4</code>:</p><pre class="out" dir="ltr">   *
+  ***
+ *****
+*******</pre>`,
+ starter:r`n = 4
+# הדפיסו פירמידה`,
+ check:r`
+for v in (4, 1, 6):
+    CASE([' ' * (v - i) + '*' * (2 * i - 1) for i in range(1, v + 1)], n=v)
+`,
+ hints:[`בכל שורה שתי לולאות פנימיות, אחת אחרי השנייה: אחת מדפיסה רווחים (<code>print(' ', end='')</code>) והשנייה כוכביות.`,`אפשר לקצר: <code>print(' ' * (n - i) + '*' * (2 * i - 1))</code>`],
+ solution:r`n = 4
+for i in range(1, n + 1):
+    for s in range(n - i):
+        print(' ', end='')
+    for j in range(2 * i - 1):
+        print('*', end='')
+    print()`}
+]},
+
+/* ---------------- אתגרים ---------------- */
+{key:'final', name:'אתגרים', steps:[
+{t:'slide', title:'אתגרי סיכום', html:`
+<p>בחלק הזה משלבים הכול: תנאים, לולאות, רשימות ומילונים. אין כאן רמז לאיזה כלי מתאים לכל תרגיל, וזה חלק מהאתגר.</p>
+<div class="callout def"><span class="ct">טיפים לפני שמתחילים</span><ul>
+<li>פרקו את הבעיה לצעדים קטנים וכתבו אותם כהערות לפני הקוד.</li>
+<li>הדפיסו ערכי ביניים כדי לראות מה קורה בפועל.</li>
+<li>לפני שמריצים, שאלו את עצמכם: מה אמור להיות הפלט עבור הדוגמה?</li>
+</ul></div>`},
+{t:'code', title:'בודק סיסמאות', challenge:true, prompt:`<p>הסיסמה <code>password</code> נחשבת חזקה אם היא עומדת בכל התנאים:</p><div class="tasks"><ol><li>לפחות 7 תווים</li><li>לפחות אות גדולה אחת</li><li>לפחות אות קטנה אחת</li><li>לפחות ספרה אחת</li><li>לפחות תו מיוחד אחד (לא אות ולא ספרה)</li></ol></div><p>הדפיסו <code>Strong password</code> או <code>Weak password</code>.</p>`,
+ starter:r`password = "Abc123!x"
+# בדקו את התנאים בעזרת לולאה והדפיסו את התוצאה`,
+ check:r`
+def want(p):
+    ok = len(p) >= 7 and any(c.isupper() for c in p) and any(c.islower() for c in p) and any(c.isdigit() for c in p) and any(not c.isalnum() for c in p)
+    return 'Strong password' if ok else 'Weak password'
+for v in ("Abc123!x", "abc123!x", "ABC123!X", "Abcdefg!", "Abc1234", "Ab1!", "Abc 123", "Zz9$Zz9$Zz"):
+    CASE(want(v), password=v)
+`,
+ hints:[`הגדירו חמישה משתנים בוליאניים (למשל <code>has_upper = False</code>), עברו על התווים בלולאה, ושנו ל-<code>True</code> כשמוצאים תו מתאים.`,`מתודות שיעזרו: <code>c.isupper()</code>, <code>c.islower()</code>, <code>c.isdigit()</code>, <code>c.isalnum()</code> (תו מיוחד: <code>not c.isalnum()</code>).`],
+ solution:r`password = "Abc123!x"
+has_upper = False
+has_lower = False
+has_digit = False
+has_special = False
+for c in password:
+    if c.isupper():
+        has_upper = True
+    elif c.islower():
+        has_lower = True
+    elif c.isdigit():
+        has_digit = True
+    elif not c.isalnum():
+        has_special = True
+if len(password) >= 7 and has_upper and has_lower and has_digit and has_special:
+    print("Strong password")
+else:
+    print("Weak password")`},
+{t:'code', title:'דוח כיתה: מילון של רשימות', challenge:true, prompt:`<p>במילון <code>grades</code> לכל תלמיד יש רשימת ציונים. הדפיסו לכל תלמיד (בסדר המילון) את שמו וממוצע הציונים שלו, למשל <code>Dana: 90.0</code>, ובסוף <code>Best student: Emily</code> עם שם התלמיד בעל הממוצע הגבוה ביותר.</p>`,
+ starter:r`grades = {"Dana": [90, 80, 100], "Alex": [70, 75, 80], "Emily": [95, 88, 90]}
+# הדפיסו ממוצע לכל תלמיד, ואז את התלמיד הטוב ביותר`,
+ check:r`
+def want(gs):
+    avgs = {n: sum(v) / len(v) for n, v in gs.items()}
+    best = max(avgs, key=lambda n: avgs[n])
+    return [f"{n}: {a}" for n, a in avgs.items()] + [f"Best student: {best}"]
+G1 = {"Dana": [90, 80, 100], "Alex": [70, 75, 80], "Emily": [95, 88, 90]}
+G2 = {"A": [50, 60], "B": [100, 90, 95], "C": [70]}
+CASE(want(G1), grades=G1)
+CASE(want(G2), grades=G2)
+`,
+ hints:[`<code>for name, scores in grades.items():</code> ואז חשבו ממוצע בלולאה פנימית (או עם <code>sum</code> ו-<code>len</code>).`,`שמרו את שם הטוב ביותר ואת הממוצע הגבוה ביותר בשני משתנים, ועדכנו כשמוצאים ממוצע גבוה יותר.`],
+ solution:r`grades = {"Dana": [90, 80, 100], "Alex": [70, 75, 80], "Emily": [95, 88, 90]}
+best_name = ""
+best_avg = -1
+for name, scores in grades.items():
+    total = 0
+    for s in scores:
+        total += s
+    avg = total / len(scores)
+    print(f"{name}: {avg}")
+    if avg > best_avg:
+        best_avg = avg
+        best_name = name
+print(f"Best student: {best_name}")`},
+{t:'code', title:'אתגר: שחלוף מטריצה', challenge:true, prompt:`<p><b>שחלוף</b> הופך שורות לעמודות. בנו את <code>transposed</code> מתוך <code>matrix</code> והדפיסו אותה. עבור <code>[[1, 2, 3], [4, 5, 6]]</code> התוצאה היא <code>[[1, 4], [2, 5], [3, 6]]</code>.</p>`,
+ starter:r`matrix = [[1, 2, 3], [4, 5, 6]]
+transposed = []
+# בנו את השחלוף בעזרת לולאות מקוננות
+print(transposed)`,
+ check:r`
+assert _code.count('for ') >= 2, 'השתמשו בשתי לולאות מקוננות'
+def want(m):
+    return str([[m[i][j] for i in range(len(m))] for j in range(len(m[0]))])
+for M in ([[1, 2, 3], [4, 5, 6]], [[1, 2], [3, 4], [5, 6]], [[7]], [[1, 2, 3]]):
+    CASE(want(M), matrix=M)
+`,
+ hints:[`כל <b>עמודה</b> של המקור הופכת ל<b>שורה</b> בתוצאה: החיצונית עוברת על מספרי העמודות (<code>len(matrix[0])</code>), והפנימית על השורות של המקור.`],
+ solution:r`matrix = [[1, 2, 3], [4, 5, 6]]
+transposed = []
+for j in range(len(matrix[0])):
+    new_row = []
+    for i in range(len(matrix)):
+        new_row.append(matrix[i][j])
+    transposed.append(new_row)
+print(transposed)`},
+{t:'summary', title:'סיכום והתקדמות'}
+]},
+
+/* ---------------- מגרש ---------------- */
+{key:'play', name:'מגרש', steps:[
+{t:'code', title:'מגרש חופשי', prompt:`<p>כאן אפשר לכתוב ולהריץ כל קוד פייתון, למשל לבדוק דוגמה מהשיעור. אין בדיקה אוטומטית, רק <b>▶ הרצה</b>. הקוד נשמר גם אחרי רענון.</p><p class="note">פקודת <code>input()</code> לא זמינה כאן. הגדירו ערכים ישירות במשתנים.</p>`,
+ starter:r`# נסו כאן כל דבר
+for i in range(1, 4):
+    for j in range(i):
+        print('*', end='')
+    print()`, noCheck:true}
+]}
+];
+
+</script>
+<script>
+(function(){
+'use strict';
+const $=(s,r=document)=>r.querySelector(s);
+const KEY='py-tutoring-mgs-v1';
+let state={sec:0,step:0,done:{},code:{},theme:''};
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s&&typeof s==='object')state=Object.assign(state,s);}catch(e){}
+function save(){try{localStorage.setItem(KEY,JSON.stringify(state));}catch(e){}}
+
+SECTIONS.forEach((s,si)=>s.steps.forEach((st,ti)=>{st.id=s.key+'-'+ti;st.si=si;st.ti=ti;}));
+const isAct=st=>st.t==='quiz'||(st.t==='code'&&!!st.check);
+const ALL=[].concat(...SECTIONS.map(s=>s.steps));
+const ACTS=ALL.filter(isAct);
+if(!SECTIONS[state.sec]||!SECTIONS[state.sec].steps[state.step]){state.sec=0;state.step=0;}
+
+/* ===== ערכת נושא ===== */
+function applyTheme(){
+  if(state.theme)document.documentElement.setAttribute('data-theme',state.theme);
+  else document.documentElement.removeAttribute('data-theme');
+}
+applyTheme();
+
+/* ===== מנוע פייתון ===== */
+let pyP=null;
+function setPy(s){
+  const el=$('#pystat');if(!el)return;
+  el.dataset.s=s;
+  $('span',el).textContent=s==='ok'?'מנוע פייתון מוכן':s==='err'?'המנוע לא נטען (לחצו לניסיון חוזר)':'טוען מנוע פייתון...';
+}
+function addScript(src){
+  return new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.onload=res;s.onerror=()=>rej(new Error(src));document.head.appendChild(s);});
+}
+function loadPy(){
+  if(pyP)return pyP;
+  setPy('load');
+  pyP=(async()=>{
+    for(const base of ['pyodide/','https://cdn.jsdelivr.net/pyodide/v0.26.4/full/']){
+      try{await addScript(base+'pyodide.js');const py=await loadPyodide({indexURL:new URL(base,location.href).href});py.runPython(PY_RUNNER);setPy('ok');return py;}
+      catch(e){console.warn(base,e);}
+    }
+    pyP=null;setPy('err');throw new Error('load');
+  })();
+  return pyP;
+}
+async function runPy(code,check,inputs){
+  const py=await loadPy();
+  const fn=py.globals.get('_run');
+  try{return JSON.parse(fn(code,check||'',JSON.stringify(inputs||[])));}
+  finally{fn.destroy&&fn.destroy();}
+}
+const ERR={
+  SyntaxError:'שגיאת תחביר: משהו בכתיבת השורה לא תקין (נקודתיים, סוגריים, מרכאות?)',
+  IndentationError:'שגיאת הזחה: בדקו את הרווחים בתחילת השורות',
+  TabError:'שגיאת הזחה: בדקו את הרווחים בתחילת השורות',
+  NameError:'שם לא מוכר: משתנה או פקודה שלא הוגדרו (או שנכתבו אחרת)',
+  TypeError:'שגיאת טיפוס: פעולה על סוגי נתונים שלא מתאימים',
+  IndexError:'אינדקס מחוץ לטווח של הרשימה או המחרוזת',
+  KeyError:'מפתח שלא קיים במילון',
+  ValueError:'ערך שלא מתאים לפעולה',
+  ZeroDivisionError:'חילוק באפס',
+  AttributeError:'לאובייקט הזה אין מתודה בשם הזה',
+  TimeoutError:'הקוד רץ יותר מדי זמן. אולי יש לולאה אינסופית? בדקו שמשתנה הלולאה משתנה',
+  EOFError:'הקוד ביקש יותר קלטים (input) ממה שהוכן לתרגיל'
+};
+
+/* ===== כותרת ===== */
+function buildHeader(){
+  $('#hdr').innerHTML=`<div class="inner"><div class="brandrow"><div class="brand">תיגבור פייתון<small>מגשימים AI · שכבה י׳ · שיעורים 5–7</small></div>
+  <div class="hright"><span class="pill" id="pystat" data-s="load" role="button" tabindex="0"><i></i><span>טוען מנוע פייתון...</span></span>
+  <div class="pbar" role="progressbar" aria-label="התקדמות"><i id="pbar" style="width:0%"></i></div><span class="pcount" id="pcount"></span>
+  <button class="iconbtn" id="theme" title="מצב בהיר / כהה">◐</button></div></div><nav class="rail" id="rail" aria-label="חלקים"></nav></div>`;
+  $('#theme').onclick=()=>{
+    const dark=state.theme?state.theme==='dark':matchMedia('(prefers-color-scheme: dark)').matches;
+    state.theme=dark?'light':'dark';applyTheme();save();
+  };
+  const pill=$('#pystat');
+  pill.onclick=()=>{if(pill.dataset.s==='err')loadPy().catch(()=>{});};
+}
+function secStats(si){
+  const acts=SECTIONS[si].steps.filter(isAct);
+  const d=acts.filter(a=>state.done[a.id]).length;
+  return {total:acts.length,done:d};
+}
+function updateHeader(){
+  const done=ACTS.filter(a=>state.done[a.id]).length;
+  $('#pbar').style.width=(100*done/ACTS.length)+'%';
+  $('#pcount').textContent=done+' / '+ACTS.length;
+  $('#rail').innerHTML=SECTIONS.map((s,i)=>{
+    const st=secStats(i);const fin=st.total>0&&st.done===st.total;
+    return `<button class="chip${i===state.sec?' on':''}${fin?' done':''}${s.star?' star':''}" data-s="${i}"><b>${fin?'✓':i+1}</b>${s.star?'★ ':''}${esc(s.name)}</button>`;
+  }).join('');
+  $('#rail').querySelectorAll('.chip').forEach(c=>c.onclick=()=>go(+c.dataset.s,0));
+  const on=$('#rail .chip.on');if(on&&on.scrollIntoView)on.scrollIntoView({block:'nearest',inline:'center'});
+}
+
+/* ===== ניווט ===== */
+function go(si,ti){
+  state.sec=si;state.step=ti;save();render();window.scrollTo({top:0});
+}
+function next(){
+  const sec=SECTIONS[state.sec];
+  if(state.step<sec.steps.length-1)go(state.sec,state.step+1);
+  else if(state.sec<SECTIONS.length-1)go(state.sec+1,0);
+}
+function prev(){
+  if(state.step>0)go(state.sec,state.step-1);
+  else if(state.sec>0)go(state.sec-1,SECTIONS[state.sec-1].steps.length-1);
+}
+document.addEventListener('keydown',e=>{
+  const t=e.target&&e.target.tagName;
+  if(t==='TEXTAREA'||t==='INPUT'||t==='SELECT')return;
+  if(e.key==='ArrowLeft')next();
+  if(e.key==='ArrowRight')prev();
+});
+
+/* ===== רינדור ===== */
+function render(){
+  updateHeader();
+  const sec=SECTIONS[state.sec],st=sec.steps[state.step];
+  const kind=st.t==='quiz'?'שאלה אמריקאית':st.t==='code'?(st.challenge?'תרגיל קוד · אתגר':'תרגיל קוד'):st.t==='summary'?'סיכום':'שקופית';
+  const title=st.title||'שאלה לבדיקת הבנה';
+  const last=state.sec===SECTIONS.length-1&&state.step===sec.steps.length-1;
+  const endOfSec=state.step===sec.steps.length-1;
+  const v=$('#view');
+  v.innerHTML=`<div class="shead"><div class="tag">חלק ${state.sec+1} · ${esc(sec.name)} · שלב ${state.step+1} מתוך ${sec.steps.length} · ${kind}</div><h1>${title}</h1></div>
+  <div id="body"></div>
+  <div class="stepnav"><button class="btn ghost" id="prev">→ הקודם</button><div class="dots" id="dots"></div>${last?'<span></span>':`<button class="btn" id="next">${endOfSec?'לחלק הבא':'הבא'} ←</button>`}</div>`;
+  $('#prev').disabled=(state.sec===0&&state.step===0);
+  $('#prev').onclick=prev;
+  const nb=$('#next');if(nb)nb.onclick=next;
+  $('#dots').innerHTML=sec.steps.map((s,i)=>`<button class="${isAct(s)?'act ':''}${state.done[s.id]?'done ':''}${i===state.step?'on':''}" aria-label="שלב ${i+1}" data-i="${i}"></button>`).join('');
+  $('#dots').querySelectorAll('button').forEach(b=>b.onclick=()=>go(state.sec,+b.dataset.i));
+  const body=$('#body');
+  if(st.t==='slide')mountSlide(st,body);
+  else if(st.t==='quiz')mountQuiz(st,body);
+  else if(st.t==='code')mountCode(st,body);
+  else if(st.t==='summary')mountSummary(body);
+}
+function mountSlide(st,box){
+  box.innerHTML=`<div class="card prose">${st.html}${st.demo?'<div class="demo" id="demo"></div>':''}</div>`;
+  if(st.demo&&DEMOS[st.demo])DEMOS[st.demo]($('#demo'));
+}
+
+/* ===== שאלות ===== */
+function mountQuiz(st,box){
+  const L=['א','ב','ג','ד','ה'];
+  let wrongs=0;
+  box.innerHTML=`<div class="q"><div class="qt">${st.q}</div>${st.code?codeBlock(st.code):''}<div class="opts">${st.opts.map((o,i)=>`<button class="opt${st.mono?' mono':''}" data-i="${i}"><span class="lt">${L[i]}.</span><span class="ot">${st.mono?esc(o):o}</span></button>`).join('')}</div><div class="fb" id="fb" hidden></div><div class="row" id="qrow"></div></div>`;
+  const btns=[...box.querySelectorAll('.opt')],fb=$('#fb',box),row=$('#qrow',box);
+  function solved(kind){
+    btns.forEach((b,i)=>{b.disabled=true;if(i===st.a)b.classList.add('right');});
+    fb.hidden=false;fb.className='fb ok';
+    fb.innerHTML=`<b class="k">${kind==='first'?'✓ נכון!':'התשובה הנכונה היא '+L[st.a]+'.'}</b>${st.why}`;
+    row.innerHTML='<button class="btn ghost sm" id="again">↺ פתרו שוב</button>';
+    $('#again',box).onclick=()=>{delete state.done[st.id];save();updateHeader();mountQuiz(st,box);refreshDots();};
+  }
+  if(state.done[st.id]){solved(state.done[st.id]);}
+  btns.forEach((b,i)=>b.onclick=()=>{
+    if(i===st.a){
+      const kind=wrongs===0?'first':'late';
+      state.done[st.id]=kind;save();updateHeader();refreshDots();solved(kind);
+    }else{
+      wrongs++;b.classList.add('wrong');b.disabled=true;
+      fb.hidden=false;fb.className='fb no';
+      fb.innerHTML='<b class="k">לא בדיוק.</b>נסו אפשרות אחרת.'+(wrongs>=2?' <button class="btn ghost sm" id="rev">הצג את התשובה וההסבר</button>':'');
+      const rv=$('#rev',box);if(rv)rv.onclick=()=>{state.done[st.id]='late';save();updateHeader();refreshDots();solved('late');};
+    }
+  });
+}
+function refreshDots(){
+  const sec=SECTIONS[state.sec];
+  const d=$('#dots');if(!d)return;
+  [...d.children].forEach((b,i)=>b.classList.toggle('done',!!state.done[sec.steps[i].id]));
+}
+
+/* ===== תרגילי קוד ===== */
+function mountCode(st,box){
+  const hints=st.hints||[];const hasCheck=!!st.check;
+  let hintN=0,solArmed=false,busy=false;
+  box.innerHTML=`<div class="codecard">${st.prompt}
+  <textarea class="ed" id="ed" spellcheck="false" autocomplete="off" autocapitalize="off" dir="ltr" aria-label="עורך קוד"></textarea>
+  <div class="row"><button class="btn" id="run">▶ הרצה</button>${hasCheck?'<button class="btn" id="chk">✓ בדיקה</button>':''}${hints.length?'<button class="btn ghost" id="hint">💡 רמז</button>':''}${st.solution?'<button class="btn ghost" id="sol">👁 פתרון</button>':''}<button class="btn ghost" id="reset">↺ איפוס</button><span class="note" id="ctr"></span></div>
+  <div id="hbox"></div><div class="res" id="res"></div><div id="solbox"></div></div>`;
+  const ta=$('#ed',box),res=$('#res',box),ctr=$('#ctr',box);
+  const saved=state.code[st.id];
+  ta.value=saved!=null?saved:st.starter;
+  const fit=()=>{ta.rows=Math.min(26,Math.max(8,ta.value.split('\n').length+2));};
+  fit();
+  const mark=()=>{ctr.textContent=state.done[st.id]?'✓ נפתר':'';};mark();
+  ta.addEventListener('input',()=>{state.code[st.id]=ta.value;save();fit();});
+  const setBusy=b=>{busy=b;box.querySelectorAll('.row .btn').forEach(x=>x.disabled=b);};
+  async function exec(withCheck){
+    if(busy)return;
+    setBusy(true);
+    res.innerHTML='<div class="verdict info">⏳ מריץ... (בפעם הראשונה טעינת המנוע עשויה לקחת כמה שניות)</div>';
+    let r;
+    try{r=await runPy(ta.value,withCheck?st.check:'',st.inputs);}
+    catch(e){
+      res.innerHTML='<div class="verdict bad">לא הצלחתי לטעון את מנוע הפייתון.</div><p class="note">בדקו חיבור לאינטרנט ורעננו את העמוד (או לחצו על הנקודה בראש העמוד לניסיון חוזר). בינתיים אפשר להעתיק את הקוד ולהריץ ב-<a href="https://www.online-python.com/" target="_blank" rel="noopener">online-python.com</a>.</p>';
+      setBusy(false);return;
+    }
+    setBusy(false);
+    let h='';
+    if(r.status==='error'){
+      h+=`<div class="verdict bad">❌ ${esc(ERR[r.etype]||'שגיאה בזמן ההרצה')}</div>`;
+      if(r.line){const src=(ta.value.split('\n')[r.line-1]||'').trim();h+=`<p class="note">בשורה ${r.line}: <code>${esc(src)}</code></p>`;}
+      h+=`<pre class="out">${esc(r.etype+': '+r.emsg)}</pre>`;
+    }else if(r.status==='pass'){
+      h+='<div class="verdict ok">✅ מעולה! הפתרון עבר את כל הבדיקות.</div>';
+      if(!state.done[st.id]){state.done[st.id]='pass';save();updateHeader();refreshDots();mark();}
+    }else if(r.status==='fail'){
+      h+=`<div class="verdict warn">⚠️ הקוד רץ, אבל עוד לא עונה על כל הדרישות</div><pre class="out">${esc(r.msg)}</pre>`;
+    }else{
+      h+=`<div class="verdict info">הקוד רץ בהצלחה.${hasCheck?' כדי לבדוק אותו מול הדרישות לחצו ✓ בדיקה.':''}</div>`;
+    }
+    if(r.status!=='fail'||!/\n/.test(r.msg||'')){
+      h+=r.out?`<div class="note">פלט התוכנית:</div><pre class="out">${esc(r.out)}</pre>`:'<p class="note">(התוכנית לא הדפיסה כלום)</p>';
+    }
+    res.innerHTML=h;
+  }
+  $('#run',box).onclick=()=>exec(false);
+  const chk=$('#chk',box);if(chk)chk.onclick=()=>exec(true);
+  const hb=$('#hint',box);
+  if(hb)hb.onclick=()=>{
+    if(hintN<hints.length)hintN++;
+    $('#hbox',box).innerHTML=`<div class="hintbox"><b>💡 רמז${hints.length>1?' ('+hintN+'/'+hints.length+')':''}</b>${hints.slice(0,hintN).map(h=>`<p style="margin:6px 0 0">${h}</p>`).join('')}</div>`;
+    if(hintN>=hints.length)hb.disabled=true;
+  };
+  const sb=$('#sol',box);
+  if(sb)sb.onclick=()=>{
+    if(!solArmed){solArmed=true;sb.textContent='בטוחים? לחצו שוב';return;}
+    $('#solbox',box).innerHTML=`<div class="hintbox"><b>👁 פתרון לדוגמה</b>${codeBlock(st.solution)}<button class="btn ghost sm" id="cp">העתקה לעורך</button></div>`;
+    sb.disabled=true;
+    $('#cp',box).onclick=()=>{ta.value=st.solution;state.code[st.id]=ta.value;save();fit();};
+  };
+  $('#reset',box).onclick=()=>{
+    if(!confirm('לאפס את הקוד לגרסה ההתחלתית?'))return;
+    ta.value=st.starter;state.code[st.id]=ta.value;save();fit();res.innerHTML='';
+  };
+  ta.addEventListener('keydown',e=>{
+    if(e.key==='Enter'&&(e.ctrlKey||e.metaKey)){e.preventDefault();exec(false);return;}
+    if(e.key==='Tab'){
+      e.preventDefault();
+      const s=ta.selectionStart,en=ta.selectionEnd,v=ta.value;
+      if(s!==en&&v.slice(s,en).includes('\n')||e.shiftKey){
+        const ls=v.lastIndexOf('\n',s-1)+1;
+        const block=v.slice(ls,en);
+        const nb=block.split('\n').map(l=>e.shiftKey?l.replace(/^ {1,4}/,''):'    '+l).join('\n');
+        ta.setRangeText(nb,ls,en,'select');
+      }else ta.setRangeText('    ',s,en,'end');
+      ta.dispatchEvent(new Event('input'));
+      return;
+    }
+    if(e.key==='Enter'&&!e.shiftKey){
+      const s=ta.selectionStart,v=ta.value;
+      const ls=v.lastIndexOf('\n',s-1)+1;
+      const line=v.slice(ls,s);
+      let ind=(line.match(/^ */)||[''])[0];
+      if(/:\s*$/.test(line))ind+='    ';
+      e.preventDefault();
+      ta.setRangeText('\n'+ind,s,ta.selectionEnd,'end');
+      ta.dispatchEvent(new Event('input'));
+    }
+  });
+}
+
+/* ===== סיכום ===== */
+function mountSummary(box){
+  const quizzes=ACTS.filter(a=>a.t==='quiz'),codes=ACTS.filter(a=>a.t==='code');
+  const q1=quizzes.filter(a=>state.done[a.id]==='first').length;
+  const qd=quizzes.filter(a=>state.done[a.id]).length;
+  const cd=codes.filter(a=>state.done[a.id]).length;
+  const rows=SECTIONS.map((s,i)=>{const x=secStats(i);return x.total?`<tr><td>${esc(s.name)}</td><td>${x.done} / ${x.total}</td><td><button class="btn ghost sm" data-s="${i}">מעבר</button></td></tr>`:'';}).join('');
+  box.innerHTML=`<div class="card prose"><div class="stat"><div><strong>${qd}/${quizzes.length}</strong><span>שאלות שנענו</span></div><div><strong>${q1}</strong><span>נכון בניסיון הראשון</span></div><div><strong>${cd}/${codes.length}</strong><span>תרגילי קוד שנפתרו</span></div></div>
+  <table class="t"><thead><tr><th>חלק</th><th>התקדמות</th><th></th></tr></thead><tbody>${rows}</tbody></table>
+  <div class="callout def"><span class="ct">מה הלאה?</span><p>חזרו לתרגילים שלא פתרתם (הנקודות הירוקות למטה מראות מה כבר נפתר), ונסו לפתור אותם בלי רמזים. במגרש החופשי אפשר להריץ כל קוד שתרצו.</p></div>
+  <button class="btn ghost sm" id="wipe">איפוס כל ההתקדמות</button></div>`;
+  box.querySelectorAll('[data-s]').forEach(b=>b.onclick=()=>go(+b.dataset.s,0));
+  $('#wipe',box).onclick=()=>{
+    if(!confirm('למחוק את כל ההתקדמות והקוד ששמרתם?'))return;
+    state.done={};state.code={};save();render();
+  };
+}
+
+/* ===== הדגמות ===== */
+const DEMOS={};
+DEMOS.grid=function(el){
+  const data=[["Titanic",2.187,2007],["Avatar",2.788,2009],["Avengers: Endgame",2.797,2019]];
+  let r=1,c=2,neg=false;
+  const rep=v=>typeof v==='string'?"'"+v+"'":Array.isArray(v)?'['+v.map(rep).join(', ')+']':String(v);
+  function draw(){
+    const R=neg?r-3:r,C=neg?c-3:c;
+    el.innerHTML=`<div class="row" style="margin:0 0 6px"><b>לחצו על תא בטבלה:</b><button class="btn ghost sm" id="gneg">${neg?'מעבר לאינדקסים רגילים':'מעבר לאינדקסים שליליים'}</button></div>
+    <table class="g"><tbody><tr><td></td>${data[0].map((_,j)=>`<td style="text-align:center;font-family:var(--f-mono);color:var(--accent)">${neg?j-3:j}</td>`).join('')}</tr>
+    ${data.map((row,i)=>`<tr><td style="font-family:var(--f-mono);color:var(--accent)">${neg?i-3:i}</td>${row.map((v,j)=>`<td><button data-r="${i}" data-c="${j}" class="${i===r?'hrow':''} ${i===r&&j===c?'sel':''}">${esc(rep(v))}</button></td>`).join('')}</tr>`).join('')}</tbody></table>
+    <div class="ex">movies[${R}]  →  ${esc(rep(data[r]))}</div>
+    <div class="ex">movies[${R}][${C}]  →  ${esc(rep(data[r][c]))}</div>`;
+    el.querySelectorAll('td button[data-r]').forEach(b=>b.onclick=()=>{r=+b.dataset.r;c=+b.dataset.c;draw();});
+    $('#gneg',el).onclick=()=>{neg=!neg;draw();};
+  }
+  draw();
+};
+DEMOS.nested=function(el){
+  let N=3,M=3,mode='rect',k=0;
+  const seq=()=>{const s=[];for(let i=0;i<N;i++){const m=mode==='rect'?M:i+1;for(let j=0;j<m;j++)s.push([i,j]);}return s;};
+  function draw(){
+    const s=seq();
+    const code=`for i in range(${N}):\n    for j in ${mode==='rect'?'range('+M+')':'range(i + 1)'}:\n        print(i, j)`;
+    let t=0;const groups=[];
+    for(let i=0;i<N;i++){
+      const m=mode==='rect'?M:i+1;let chips='';
+      for(let j=0;j<m;j++,t++){chips+=`<span class="pc${t<k-1?' v':t===k-1?' c':''}">${i} ${j}</span>`;}
+      groups.push(`<div class="grp"><span class="gl">i = ${i}</span>${chips}</div>`);
+    }
+    const cur=k>0?s[k-1]:null;
+    el.innerHTML=`<div class="row" style="margin:0 0 8px;gap:12px"><label>לולאה חיצונית <select id="dN">${[1,2,3,4,5].map(x=>`<option${x===N?' selected':''}>${x}</option>`).join('')}</select> סיבובים</label>
+    <label>פנימית <select id="dm"><option value="rect"${mode==='rect'?' selected':''}>קבועה</option><option value="tri"${mode==='tri'?' selected':''}>תלויה ב-i (משולש)</option></select></label>
+    ${mode==='rect'?`<label>בכל פעם <select id="dM">${[1,2,3,4,5].map(x=>`<option${x===M?' selected':''}>${x}</option>`).join('')}</select> סיבובים</label>`:''}</div>
+    ${codeBlock(code)}
+    <div class="row" style="margin:0 0 8px"><button class="btn sm" id="dstep"${k>=s.length?' disabled':''}>צעד הבא ▶</button><button class="btn ghost sm" id="dall">הרצה מלאה</button><button class="btn ghost sm" id="dreset">↺ איפוס</button>
+    <b style="margin-inline-start:8px">${cur?`עכשיו: i = ${cur[0]}, j = ${cur[1]}`:'לחצו על "צעד הבא"'}</b></div>
+    ${groups.join('')}
+    <div class="note" style="margin-top:6px">הפלט עד כה:</div><pre class="out">${k?esc(s.slice(0,k).map(p=>p[0]+' '+p[1]).join('\n')):'(עדיין ריק)'}</pre>
+    <div class="note">הגוף של הלולאה הפנימית רץ ${k} פעמים מתוך ${s.length}.${k>=s.length?(mode==='rect'?` זה בדיוק ${N} × ${M}.`:' כאן אי אפשר לחשב בכפל פשוט: 1 + 2 + ... + '+N+'.'):''}</div>`;
+    $('#dN',el).onchange=e=>{N=+e.target.value;k=0;draw();};
+    $('#dm',el).onchange=e=>{mode=e.target.value;k=0;draw();};
+    const dM=$('#dM',el);if(dM)dM.onchange=e=>{M=+e.target.value;k=0;draw();};
+    $('#dstep',el).onclick=()=>{if(k<s.length)k++;draw();};
+    $('#dall',el).onclick=()=>{k=s.length;draw();};
+    $('#dreset',el).onclick=()=>{k=0;draw();};
+  }
+  draw();
+};
+
+/* ===== אתחול ===== */
+buildHeader();
+render();
+loadPy().catch(()=>{});
+})();
+
+</script>
+</body>
+</html>
